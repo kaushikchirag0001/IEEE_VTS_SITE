@@ -1,0 +1,45 @@
+---
+import "@fontsource-variable/inter-tight";
+import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/jetbrains-mono";
+import "../styles/global.css";
+import site from "../data/site.json";
+
+interface Props { title?: string; description?: string }
+const { title = `${site.shortName} — ${site.tagline}`, description = site.description } = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Decide before first paint whether motion + intro run, so nothing flashes.
+      (function () {
+        var d = document.documentElement;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce) d.classList.add("js-motion");
+        // The intro plays on every visit (skippable). Add ?intro=0 to skip it while developing.
+        if (!reduce && !/[?&]intro=0/.test(location.search)) d.classList.add("show-intro");
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      import "../scripts/main.ts";
+    </script>
+  </body>
+</html>

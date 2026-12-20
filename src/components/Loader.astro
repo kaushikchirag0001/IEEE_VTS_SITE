@@ -1,0 +1,53 @@
+---
+// Intro (~5s, every visit, skippable): the IEEE VTS mark is built letter by letter in 3D,
+// the society name types in, then the mark flies into the header logo.
+// If WebGL isn't available, the flat "woven" SVG version plays instead.
+const COLS = 46;
+const bars = Array.from({ length: COLS }, (_, i) => i);
+const spectrum = Array.from({ length: 64 }, (_, i) => i);
+const society = "Vehicular Technology Society";
+---
+<div class="loader" data-loader aria-hidden="true" hidden>
+  <canvas class="loader__canvas" data-intro-canvas></canvas>
+
+  <div class="loader__top mono">
+    <span>IEEE VTS · KL University</span>
+    <span>Student Branch Chapter</span>
+  </div>
+
+  <div class="loader__mark" data-loader-mark hidden>
+    <svg viewBox="0 0 700 260" role="presentation">
+      <defs>
+        <mask id="vtsWeave" maskUnits="userSpaceOnUse" x="0" y="0" width="700" height="260">
+          <rect width="700" height="260" fill="black" />
+          {bars.map((i) => (
+            <rect class="weave" x={i * (700 / COLS)} y="0" width={700 / COLS - 4} height="260" fill="white" />
+          ))}
+        </mask>
+        <linearGradient id="vtsInk" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#18b8f2" />
+          <stop offset="0.5" stop-color="#0a7fc4" />
+          <stop offset="1" stop-color="#00629b" />
+        </linearGradient>
+      </defs>
+      <text x="350" y="214" text-anchor="middle" font-family="Inter Tight Variable, Inter Tight, system-ui, sans-serif"
+        font-weight="700" font-size="250" letter-spacing="-14" fill="url(#vtsInk)" mask="url(#vtsWeave)">VTS</text>
+    </svg>
+  </div>
+
+  <div class="loader__caption" data-intro-caption>
+    <p class="loader__society" data-intro-society aria-label={society}>
+      {[...society].map((c) => <span>{c === " " ? "\u00a0" : c}</span>)}
+    </p>
+    <p class="loader__tagline serif" data-intro-tagline>Connecting the Mobile World</p>
+  </div>
+
+  <div class="loader__bottom">
+    <div class="loader__count" data-loader-count>00<small>%</small></div>
+    <button type="button" class="loader__skip mono" data-loader-skip>Skip intro →</button>
+  </div>
+
+  <div class="loader__spectrum" data-loader-spectrum>
+    {spectrum.map(() => <span />)}
+  </div>
+</div>

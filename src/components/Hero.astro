@@ -1,0 +1,40 @@
+---
+import site from "../data/site.json";
+---
+<section class="hero" id="top" data-hero>
+  <div class="hero__fallback" aria-hidden="true"></div>
+  <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+  <div class="hero__veil" aria-hidden="true"></div>
+
+  <button class="hero__pause mono" type="button" aria-pressed="false" data-hero-pause>
+    <span class="bars is-live" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span data-hero-pause-label>Pause motion</span>
+  </button>
+
+  <div class="hero__inner">
+    <div style="align-self:center">
+      <span class="mono eyebrow hero__eyebrow" data-hero-in>IEEE Vehicular Technology Society · KL University</span>
+      <h1 class="hero__title" data-hero-title>
+        <span class="split-line"><span>Connecting</span></span>
+        <span class="split-line"><span>the <span class="serif">mobile</span></span></span>
+        <span class="split-line"><span>world.</span></span>
+      </h1>
+    </div>
+
+    <div class="hero__foot">
+      <div data-hero-in>
+        <p class="lede">A student chapter for curious minds exploring how vehicles, networks and intelligent transport move together.</p>
+        <div class="hero__actions">
+          <a class="pill pill--blue" href="#contact" data-join>Join the chapter <span class="arrow">→</span></a>
+          <a class="pill pill--ghost" href="#about">Explore <span class="arrow">↓</span></a>
+        </div>
+      </div>
+      <div class="hero__hud mono" data-hero-in aria-hidden="true">
+        <span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>V2X link · <b>active</b></span>
+        <span>{site.location.campus}</span>
+        <span>16.44° N · 80.62° E</span>
+      </div>
+    </div>
+  </div>
+</section>

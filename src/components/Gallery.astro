@@ -1,0 +1,27 @@
+---
+import content from "../data/content.json";
+---
+<section class="gallery section-pad" id="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="mono eyebrow" data-reveal>06 — Gallery</span>
+        <h2 class="h2" id="gallery-title" data-split style="margin-top:24px">A glimpse of<br /><span class="serif">what's possible.</span></h2>
+      </div>
+      <p class="lede" data-reveal>Drag to explore. Photos from chapter events will join these as the year unfolds.</p>
+    </div>
+  </div>
+  <div class="gallery__overflow">
+    <div class="gallery__rail" data-gallery data-cursor="Drag">
+      {content.gallery.map((g, i) => (
+        <figure class="shot">
+          <div class="shot__img"><img src={g.src} alt={g.alt} loading="lazy" decoding="async" data-parallax /></div>
+          <figcaption>
+            <strong>{g.caption}</strong>
+            <span class="mono">{String(i + 1).padStart(2, "0")} · {g.kicker}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

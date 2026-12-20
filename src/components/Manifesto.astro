@@ -1,0 +1,24 @@
+---
+// Words fill from grey to ink as you scroll (read-along).
+const parts: Array<{ t: string; accent?: boolean }> = [
+  { t: "We're the student chapter of IEEE's Vehicular Technology Society at KL University — a place for people curious about how vehicles" },
+  { t: "move, talk and think,", accent: true },
+  { t: "and who want to learn, build and connect around it." },
+];
+---
+<section class="manifesto section-pad" aria-labelledby="manifesto-title">
+  <div class="wrap">
+    <h2 id="manifesto-title" class="sr-only">Who we are</h2>
+    <span class="mono eyebrow" data-reveal>Who we are</span>
+    <p class="manifesto__text" data-manifesto style="margin-top:28px">
+      {parts.map((p) =>
+        p.accent
+          ? <span class="serif">{p.t.split(" ").map((w) => <span class="w">{w} </span>)}</span>
+          : p.t.split(" ").map((w) => <span class="w">{w} </span>)
+      )}
+    </p>
+    <div class="manifesto__meta mono" data-reveal>
+      <span>People</span><span>·</span><span>Technology</span><span>·</span><span>Mobility</span>
+    </div>
+  </div>
+</section>

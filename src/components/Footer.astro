@@ -1,0 +1,66 @@
+---
+import site from "../data/site.json";
+const year = new Date().getFullYear();
+const words = ["Connected vehicles", "V2X", "Electric mobility", "5G · 6G", "Autonomous systems", "Intelligent transport", "Wireless"];
+const socials = Object.entries(site.socials).filter(([, url]) => url);
+const labels: Record<string, string> = { instagram: "Instagram", linkedin: "LinkedIn", x: "X", youtube: "YouTube" };
+const hasJoin = Boolean(site.joinFormUrl);
+---
+<footer class="footer" id="contact" aria-labelledby="contact-title">
+  <div class="marquee" aria-hidden="true">
+    {[0, 1].map(() => (
+      <div class="marquee__inner">{words.map((w) => <span>{w}</span>)}</div>
+    ))}
+  </div>
+
+  <div class="wrap">
+    <div class="footer__cta">
+      <h2 class="footer__title" id="contact-title" data-split>Let's stay<br /><span class="serif">connected.</span></h2>
+      {hasJoin ? (
+        <a class="magnet" href={site.joinFormUrl} target="_blank" rel="noopener noreferrer" data-magnet data-cursor="Join">
+          <span>Join the chapter<small>Opens form ↗</small></span>
+        </a>
+      ) : (
+        <span class="magnet" data-magnet aria-label="Registrations open soon" role="note">
+          <span>Registrations<br />open soon<small>Watch this space</small></span>
+        </span>
+      )}
+    </div>
+
+    <div class="footer__cols">
+      <div>
+        <h4 class="mono">Find us</h4>
+        <p>{site.location.campus}<br />{site.location.region}</p>
+        <p style="margin-top:12px"><a href={site.location.mapUrl} target="_blank" rel="noopener noreferrer">Open in Maps ↗</a></p>
+      </div>
+      <div>
+        <h4 class="mono">{site.email || socials.length ? "Reach us" : "Explore"}</h4>
+        <ul>
+          {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+          {socials.map(([k, url]) => <li><a href={url} target="_blank" rel="noopener noreferrer">{labels[k] ?? k} ↗</a></li>)}
+          {!site.email && socials.length === 0 && (
+            <>
+              <li><a href={site.links.ieee} target="_blank" rel="noopener noreferrer">IEEE ↗</a></li>
+              <li><a href={site.links.vts} target="_blank" rel="noopener noreferrer">IEEE Vehicular Technology Society ↗</a></li>
+              <li><a href={site.links.university} target="_blank" rel="noopener noreferrer">KL University ↗</a></li>
+            </>
+          )}
+        </ul>
+      </div>
+      <div>
+        <h4 class="mono">On this site</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#team">Team</a></li>
+          <li><a href="#events">Events</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom mono">
+      <span>© {year} {site.chapterName}</span>
+      <a href="#top" data-to-top>Back to top ↑</a>
+    </div>
+  </div>
+</footer>

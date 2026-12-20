@@ -1,0 +1,25 @@
+{
+  "chapterName": "IEEE VTS KL University Student Branch Chapter",
+  "shortName": "IEEE VTS · KL University",
+  "tagline": "Connecting the Mobile World",
+  "description": "The IEEE Vehicular Technology Society student branch chapter at KL University — a community for students exploring electric mobility, connected vehicles, wireless networks and intelligent transport.",
+  "location": {
+    "campus": "K L University, Vaddeswaram",
+    "region": "Guntur, Andhra Pradesh",
+    "mapUrl": "https://www.google.com/maps/search/?api=1&query=KL+University+Vaddeswaram"
+  },
+  "joinFormUrl": "",
+  "email": "",
+  "socials": {
+    "instagram": "",
+    "linkedin": "",
+    "x": "",
+    "youtube": ""
+  },
+  "links": {
+    "ieee": "https://www.ieee.org",
+    "ieeeMembership": "https://www.ieee.org/membership",
+    "vts": "https://vtsociety.org",
+    "university": "https://www.kluniversity.in"
+  }
+}

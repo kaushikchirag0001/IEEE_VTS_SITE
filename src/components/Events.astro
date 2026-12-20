@@ -1,0 +1,65 @@
+---
+import events from "../data/events.json";
+type Ev = { title: string; date: string; venue?: string; type?: string; description?: string; registerUrl?: string };
+const upcoming = (events.upcoming as Ev[]).slice().sort((a, b) => +new Date(a.date) - +new Date(b.date));
+const past = (events.past as Ev[]).slice().sort((a, b) => +new Date(b.date) - +new Date(a.date));
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+---
+<section class="events section-pad" id="events" aria-labelledby="events-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="mono eyebrow" data-reveal>04 — Events</span>
+        <h2 class="h2" id="events-title" data-split style="margin-top:24px">Ideas meet <span class="serif">action.</span></h2>
+      </div>
+      <p class="lede" data-reveal>Workshops, expert talks, technical sessions and hands-on projects — all in one place.</p>
+    </div>
+
+    {upcoming.length === 0 ? (
+      <div class="events__empty" data-reveal>
+        <div class="events__empty-copy">
+          <span class="mono" style="color:var(--blue)">Upcoming</span>
+          <h3>Next transmission:<br /><span class="serif">soon.</span></h3>
+          <div>
+            <p>The chapter calendar is being drawn up. The first workshops and talks will land here — register your interest and you'll hear first.</p>
+            <div style="margin-top:24px"><a class="pill" href="#contact" data-join>Get notified <span class="arrow">→</span></a></div>
+          </div>
+        </div>
+        <div class="events__scope" aria-hidden="true">
+          <canvas data-scope></canvas>
+          <span class="events__scope-label mono"><span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span>Scanning for signal</span>
+        </div>
+      </div>
+    ) : (
+      <div class="event-list">
+        {upcoming.map((e) => (
+          <article class="event-row" data-reveal>
+            <span class="event-row__date mono">{fmt(e.date)}</span>
+            <div>
+              <span class="mono">{e.type}{e.venue ? ` · ${e.venue}` : ""}</span>
+              <h3>{e.title}</h3>
+              {e.description && <p style="margin:8px 0 0;color:var(--ink-2);max-width:60ch">{e.description}</p>}
+            </div>
+            {e.registerUrl && <a class="pill pill--blue" href={e.registerUrl} target="_blank" rel="noopener noreferrer">Register <span class="arrow">↗</span></a>}
+          </article>
+        ))}
+      </div>
+    )}
+
+    {past.length > 0 && (
+      <div style="margin-top:96px">
+        <span class="mono eyebrow">Past events</span>
+        <div class="event-list" style="margin-top:24px">
+          {past.map((e) => (
+            <article class="event-row" data-reveal>
+              <span class="event-row__date mono">{fmt(e.date)}</span>
+              <div><span class="mono">{e.type}</span><h3>{e.title}</h3></div>
+              <span class="mono">{e.venue}</span>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

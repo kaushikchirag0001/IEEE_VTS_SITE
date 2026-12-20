@@ -1,0 +1,52 @@
+---
+import content from "../data/content.json";
+import site from "../data/site.json";
+---
+<section class="join section-pad" id="join" aria-labelledby="join-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="mono eyebrow" data-reveal>05 — Why join IEEE</span>
+        <h2 class="h2" id="join-title" data-split style="margin-top:24px">More than<br />a <span class="serif">membership.</span></h2>
+      </div>
+      <p class="lede" data-reveal>Joining IEEE plugs you into a worldwide community — and the chapter is your local way in.</p>
+    </div>
+
+    <div class="benefits">
+      {content.benefits.map((b, i) => (
+        <article class="benefit" data-reveal>
+          <span class="benefit__n mono">{String(i + 1).padStart(2, "0")}</span>
+          <h3>{b.title}</h3>
+          <p>{b.text}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="join__links" data-reveal>
+      <a class="pill pill--blue" href="#contact" data-join>Join the chapter <span class="arrow">→</span></a>
+      <a class="pill pill--ghost" href={site.links.ieeeMembership} target="_blank" rel="noopener noreferrer">IEEE membership <span class="arrow">↗</span></a>
+      <a class="pill pill--ghost" href={site.links.vts} target="_blank" rel="noopener noreferrer">About IEEE VTS <span class="arrow">↗</span></a>
+    </div>
+
+    <div class="faq" id="faq">
+      <div>
+        <span class="mono eyebrow" data-reveal>FAQ</span>
+        <h2 class="h2" data-split style="margin-top:24px;font-size:clamp(36px,4.4vw,72px)">Good<br /><span class="serif">questions.</span></h2>
+      </div>
+      <div class="faq__list" data-faq>
+        {content.faq.map((f, i) => (
+          <div class="faq__item" data-faq-item>
+            <button class="faq__q" type="button" aria-expanded="false" aria-controls={`faq-a-${i}`} id={`faq-q-${i}`}>
+              <span class="mono">{String(i + 1).padStart(2, "0")}</span>
+              <span>{f.q}</span>
+              <span class="faq__icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq__a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`}>
+              <p>{f.a}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

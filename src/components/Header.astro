@@ -1,0 +1,41 @@
+---
+import site from "../data/site.json";
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#focus", label: "Focus" },
+  { href: "#team", label: "Team" },
+  { href: "#events", label: "Events" },
+  { href: "#join", label: "Why join" },
+  { href: "#gallery", label: "Gallery" },
+  { href: "#contact", label: "Contact" },
+];
+---
+<header class="site-header" data-header>
+  <a class="brand" href="#top" aria-label="IEEE VTS KL University — back to top" data-brand>
+    <img class="brand__logo" src="/images/brand/vts-logo.webp" width="600" height="362" alt="IEEE Vehicular Technology Society logo" data-brand-logo />
+    <span class="brand__text">KL University<span>Student Branch Chapter</span></span>
+  </a>
+
+  <nav class="nav" aria-label="Primary">
+    {links.map((l) => <a href={l.href} data-nav>{l.label}</a>)}
+  </nav>
+
+  <div class="header-cta">
+    <a class="pill pill--blue" href="#contact" data-join>Join VTS <span class="arrow">→</span></a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+      <span data-menu-label>Menu</span><span class="menu-btn__icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<div class="menu" id="site-menu" data-menu aria-hidden="true">
+  <nav aria-label="Mobile">
+    {links.map((l, i) => (
+      <a href={l.href} data-menu-link><small>{String(i + 1).padStart(2, "0")}</small>{l.label}</a>
+    ))}
+  </nav>
+  <div class="menu__foot mono">
+    <span>{site.location.campus}</span>
+    <span>{site.tagline}</span>
+  </div>
+</div>

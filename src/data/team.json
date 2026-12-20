@@ -1,0 +1,144 @@
+[
+  {
+    "name": "Sai Krishna Santosh G",
+    "role": "Advisor",
+    "photo": "/images/team/sai-krishna-santosh-g.webp",
+    "linkedin": "https://www.linkedin.com/in/sai-krishna-santosh-g-8a6a3530",
+    "bio": "Researcher in MEMS and wireless communications (5G, 6G), with a granted patent and international publications. Hands-on experience in micro-fabrication, bulk fabrication and commercialising micro devices. Ph.D. in Electrical and Electronics Engineering, focused on SAW devices, from IIT Guwahati.",
+    "interests": [
+      "MEMS",
+      "5G · 6G",
+      "SAW devices",
+      "Sputter deposition",
+      "Semiconductor fabrication",
+      "Wet chemical etching",
+      "Simulations"
+    ],
+    "details": [
+      [
+        "Department",
+        "ECE"
+      ],
+      [
+        "Designation",
+        "Associate Professor"
+      ],
+      [
+        "Ph.D.",
+        "IIT Guwahati"
+      ]
+    ]
+  },
+  {
+    "name": "Chirag Sharma",
+    "role": "Webmaster",
+    "photo": "/images/team/chirag-sharma.webp",
+    "linkedin": "https://www.linkedin.com/in/chiragsharma0001",
+    "bio": "IEEE VTS web developer and ECE student passionate about embedded systems, AI and cybersecurity — building innovative digital experiences.",
+    "interests": [
+      "Embedded Systems",
+      "Artificial Intelligence",
+      "Web Development"
+    ],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "3rd year"
+      ]
+    ]
+  },
+  {
+    "name": "Pusarla Sai Venkat Ramana",
+    "role": "Chairperson",
+    "photo": null,
+    "linkedin": "https://www.linkedin.com/in/pusarla-sai-venkat-ramana-a44931300",
+    "bio": "Leads the chapter — setting its direction, bringing the team together and representing IEEE VTS at KL University.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Vamsi Surya Nulu",
+    "role": "Treasurer",
+    "photo": null,
+    "linkedin": "https://www.linkedin.com/in/vamsi-surya-nulu-317b99334",
+    "bio": "Manages the chapter's budget and resources so that events and projects can actually happen.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Gnana Deepika Kuthani",
+    "role": "Secretary",
+    "photo": null,
+    "linkedin": "https://www.linkedin.com/in/gnana-deepika-kuthani-5466b2354",
+    "bio": "Keeps the chapter organised — records, communication and making sure nothing falls through the cracks.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Sudha Patro",
+    "role": "Vice Chair",
+    "photo": "/images/team/sudha-patro.webp",
+    "linkedin": "https://www.linkedin.com/in/sudha-patro-0bb458315",
+    "bio": "Works alongside the chair to grow the community, support members and shape the chapter's activities.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Bala Yaswanth",
+    "role": "Vice Chair",
+    "photo": "/images/team/bala-yaswanth.webp",
+    "linkedin": "https://www.linkedin.com/in/45-bala-yaswanth",
+    "bio": "Works alongside the chair to plan the calendar, coordinate events and keep every initiative moving.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  }
+]

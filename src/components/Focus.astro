@@ -1,0 +1,40 @@
+---
+import content from "../data/content.json";
+const icons: Record<string, string> = {
+  ev: `<rect x="22" y="38" width="62" height="44" rx="6"/><line x1="84" y1="52" x2="92" y2="52"/><line x1="84" y1="68" x2="92" y2="68"/><line x1="92" y1="52" x2="92" y2="68"/><polyline points="56,46 46,62 58,62 48,76"/><path d="M22 92 H98"/><circle cx="104" cy="92" r="4"/>`,
+  cav: `<path d="M18 78 L28 58 Q32 52 40 52 H80 Q88 52 92 58 L102 78 Z"/><circle cx="38" cy="82" r="8"/><circle cx="82" cy="82" r="8"/><path d="M48 36 Q60 26 72 36"/><path d="M40 28 Q60 12 80 28"/><path d="M32 20 Q60 -2 88 20"/>`,
+  wireless: `<line x1="60" y1="46" x2="60" y2="104"/><line x1="60" y1="60" x2="46" y2="104"/><line x1="60" y1="60" x2="74" y2="104"/><circle cx="60" cy="40" r="5"/><path d="M44 28 Q36 40 44 52"/><path d="M76 28 Q84 40 76 52"/><path d="M32 18 Q18 40 32 62"/><path d="M88 18 Q102 40 88 62"/>`,
+  its: `<path d="M20 100 L46 20"/><path d="M100 100 L74 20"/><line x1="60" y1="92" x2="60" y2="80"/><line x1="60" y1="68" x2="60" y2="56"/><line x1="60" y1="44" x2="60" y2="34"/><circle cx="60" cy="24" r="6"/><polyline points="88,46 98,36 108,46"/><line x1="98" y1="36" x2="98" y2="62"/>`,
+};
+---
+<section class="focus" id="focus" aria-labelledby="focus-title" data-focus>
+  <div class="focus__pin" data-focus-pin>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="mono eyebrow" data-reveal>02 — Areas we explore</span>
+          <h2 class="h2" id="focus-title" data-split style="margin-top:24px">Many disciplines.<br /><span class="serif">One</span> moving world.</h2>
+        </div>
+        <p class="lede" data-reveal>Mobility brings electronics, communications, software and human needs together. These are the directions we're excited about.</p>
+      </div>
+    </div>
+
+    <div class="focus__track" data-focus-track>
+      {content.focus.map((f, i) => (
+        <article class="focus-card" data-focus-card>
+          <div class="focus-card__top mono"><span>{String(i + 1).padStart(2, "0")} / {String(content.focus.length).padStart(2, "0")}</span><span>{f.label}</span></div>
+          <svg class="focus-card__icon" viewBox="0 0 120 120" aria-hidden="true" set:html={icons[f.id]} />
+          <div>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+            <div class="tags">{f.tags.map((t) => <span class="tag mono">{t}</span>)}</div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="focus__progress" data-focus-progress aria-hidden="true">
+      {Array.from({ length: 48 }).map(() => <i />)}
+    </div>
+  </div>
+</section>

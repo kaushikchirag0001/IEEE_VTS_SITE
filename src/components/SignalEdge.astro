@@ -1,0 +1,20 @@
+---
+// Section transition: a row of signal bars that rise (or fall) with scroll.
+interface Props { color?: string; flip?: boolean; bg?: string }
+const { color = "var(--navy)", flip = false, bg = "transparent" } = Astro.props;
+const N = 72;
+// deterministic pseudo-random heights so server and client agree
+const heights = Array.from({ length: N }, (_, i) => {
+  const x = Math.sin(i * 12.9898) * 43758.5453;
+  return 0.15 + (x - Math.floor(x)) * 0.35;
+});
+---
+<div
+  class:list={["signal-edge", { "is-flip": flip }]}
+  style={`--edge:${color};background:${bg}`}
+  data-signal-edge
+  data-flip={flip ? "1" : "0"}
+  aria-hidden="true"
+>
+  {heights.map((h) => <span style={`--s:${h.toFixed(3)}`} data-h={h.toFixed(3)} />)}
+</div>

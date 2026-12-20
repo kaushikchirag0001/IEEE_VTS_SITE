@@ -1,0 +1,105 @@
+---
+import team from "../data/team.json";
+type Member = {
+  name: string; role: string; photo: string | null; linkedin?: string; bio?: string;
+  details?: [string, string][]; interests?: string[];
+};
+const members = team as Member[];
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+const total = String(members.length).padStart(2, "0");
+const data = members.map((m) => ({ ...m, initials: initials(m.name) }));
+---
+<section class="team" id="team" aria-labelledby="team-title" data-team>
+  <div class="team__pin" data-team-pin>
+    <div class="wrap">
+      <div class="team__head">
+        <div>
+          <span class="mono eyebrow" data-reveal>03 — The team</span>
+          <h2 class="h2" id="team-title" data-split style="margin-top:24px">Meet the <span class="serif">people.</span></h2>
+        </div>
+        <div>
+          <p class="lede" data-reveal>The students and advisors connecting ideas, people and activities across the chapter.</p>
+          <p class="team__hint mono" data-reveal style="margin-top:18px">
+            <span class="bars is-live" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            Click a card to open it
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <ul class="deck" data-deck role="list">
+        {members.map((m, i) => (
+          <li class="card" data-card data-index={i} style={`z-index:${members.length - i}`}>
+            <div class="card__tilt" data-card-tilt>
+              <button class="card__btn" type="button" data-card-open data-cursor="Open" aria-haspopup="dialog" aria-label={`Open ${m.name}'s card — ${m.role}`}>
+                <span class="card__face card__face--front">
+                  <span class="card__photo">
+                    {m.photo
+                      ? <img src={m.photo} alt="" width="720" height="900" loading="lazy" decoding="async" />
+                      : (
+                        <span class="card__slot">
+                          <span class="card__initials" aria-hidden="true">{initials(m.name)}</span>
+                          <span class="card__slot-label mono">Portrait · coming soon</span>
+                        </span>
+                      )}
+                    <span class="card__glare" aria-hidden="true"></span>
+                  </span>
+                  <span class="card__meta">
+                    <span class="card__role mono"><span>{m.role}</span><span>{String(i + 1).padStart(2, "0")}/{total}</span></span>
+                    <span class="card__name">{m.name}</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Profile pop-up: the clicked card flies up here, large, and can be flipped -->
+  <div class="profile" data-profile hidden role="dialog" aria-modal="true" aria-labelledby="profile-name">
+    <div class="profile__backdrop" data-profile-close></div>
+    <div class="profile__stage">
+      <div class="profile__card" data-profile-card>
+        <div class="profile__flip" data-profile-flip tabindex="-1">
+          <div class="pface pface--front" data-pface-front>
+            <div class="pface__photo" data-p-photo></div>
+            <div class="pface__meta">
+              <span class="card__role mono"><span data-p-role></span><span data-p-index></span></span>
+              <h3 class="pface__name" id="profile-name" data-p-name></h3>
+              <span class="pface__hint mono">Flip for details ↺</span>
+            </div>
+          </div>
+          <div class="pface pface--back" data-pface-back aria-hidden="true">
+            <div class="pface__band">
+              <span class="mono" data-p-role2></span>
+              <p class="pface__band-name" data-p-name2></p>
+              <span class="bars" aria-hidden="true"><i style="height:40%"></i><i style="height:70%"></i><i style="height:100%"></i><i style="height:60%"></i><i style="height:85%"></i></span>
+            </div>
+            <div class="pface__body">
+              <dl class="pface__facts" data-p-facts></dl>
+              <p class="pface__bio" data-p-bio></p>
+              <div class="tags" data-p-tags></div>
+            </div>
+            <div class="pface__foot">
+              <a class="card__li" data-p-li href="#" target="_blank" rel="noopener noreferrer"><b>in</b> View LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile__controls">
+        <button type="button" class="profile__nav" data-profile-prev aria-label="Previous member">←</button>
+        <button type="button" class="pill pill--light" data-profile-flipbtn aria-pressed="false">Flip card <span class="arrow">↺</span></button>
+        <span class="profile__count mono" data-profile-count aria-live="polite"></span>
+        <button type="button" class="profile__nav" data-profile-next aria-label="Next member">→</button>
+      </div>
+    </div>
+    <button type="button" class="profile__close mono" data-profile-close aria-label="Close">Close ✕</button>
+  </div>
+
+  <script type="application/json" id="team-data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")}></script>
+</section>

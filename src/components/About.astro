@@ -1,0 +1,62 @@
+---
+// Facts: IEEE — world's largest technical professional organization, 460K+ members in 190+ countries,
+// 4K+ student branch chapters (IEEE quick facts). VTS — founded 1949, three pillars:
+// wireless communications, land transportation, motor vehicles (vtsociety.org).
+const ieeeStats = [
+  { value: 460, suffix: "K+", label: "Members" },
+  { value: 190, suffix: "+", label: "Countries" },
+  { value: 4, suffix: "K+", label: "Student chapters" },
+];
+const vtsStats = [
+  { value: 1949, suffix: "", label: "Founded" },
+  { value: 3, suffix: "", label: "Pillars" },
+  { value: 75, suffix: "+", label: "Years" },
+];
+---
+<section class="about section-pad" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="mono eyebrow" data-reveal>01 — About</span>
+        <h2 class="h2" id="about-title" data-split style="margin-top:24px">Two names,<br /><span class="serif">one</span> direction.</h2>
+      </div>
+      <p class="lede" data-reveal>A global institution and a society built for motion — here's who we're part of.</p>
+    </div>
+
+    <div class="about__grid">
+      <article class="about-card" data-reveal>
+        <div class="about-card__top mono"><span>IEEE</span><span>Global</span></div>
+        <h3 class="h2" style="font-size:clamp(38px,4.2vw,68px)">Engineering ideas into <span class="serif">impact.</span></h3>
+        <p>IEEE is the world's largest technical professional organization dedicated to advancing technology for the benefit of humanity — a community where students and engineers learn, publish, meet and build together.</p>
+        <div class="stats">
+          {ieeeStats.map((s) => (
+            <div class="stat">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" /><circle class="stat__arc" cx="50" cy="50" r="49" pathLength="1" /></svg>
+              <div>
+                <span class="stat__num" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
+                <span class="stat__label mono">{s.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+
+      <article class="about-card" data-reveal>
+        <div class="about-card__top mono"><span>IEEE VTS</span><img class="about-card__logo" src="/images/brand/vts-logo.webp" width="600" height="362" alt="IEEE VTS — Connecting the Mobile World" loading="lazy" /></div>
+        <h3 class="h2" style="font-size:clamp(38px,4.2vw,68px)">Technology for a world <span class="serif">in motion.</span></h3>
+        <p>Founded in 1949, the Vehicular Technology Society is one of IEEE's oldest societies, built around three pillars: wireless communications, land transportation and motor vehicles. At KL University we make those ideas tangible through events, projects and shared learning.</p>
+        <div class="stats">
+          {vtsStats.map((s) => (
+            <div class="stat">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" /><circle class="stat__arc" cx="50" cy="50" r="49" pathLength="1" /></svg>
+              <div>
+                <span class="stat__num" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</span>
+                <span class="stat__label mono">{s.label}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

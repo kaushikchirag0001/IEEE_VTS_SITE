@@ -1,0 +1,71 @@
+{
+  "focus": [
+    {
+      "id": "ev",
+      "label": "Electrification",
+      "title": "Electric mobility",
+      "text": "Batteries, charging, power electronics and drives — the engineering behind cleaner movement.",
+      "tags": ["Batteries", "Charging", "Power electronics"]
+    },
+    {
+      "id": "cav",
+      "label": "Connectivity",
+      "title": "Connected & autonomous",
+      "text": "Sensing, vehicle-to-everything communication and automation for safer journeys.",
+      "tags": ["V2X", "Sensors", "ADAS"]
+    },
+    {
+      "id": "wireless",
+      "label": "Communications",
+      "title": "Wireless · 5G · 6G",
+      "text": "Mobile radio and the networks that keep people, vehicles and infrastructure in touch.",
+      "tags": ["Mobile radio", "Antennas", "Networks"]
+    },
+    {
+      "id": "its",
+      "label": "Transport",
+      "title": "Intelligent transport",
+      "text": "Smarter systems for roads, rail and the way whole cities move.",
+      "tags": ["ITS", "Rail", "Smart cities"]
+    }
+  ],
+  "benefits": [
+    { "title": "A global network", "text": "Connect with students and engineers in more than 190 countries." },
+    { "title": "Learn from the field", "text": "Talks, workshops and conferences led by people building the future of mobility." },
+    { "title": "Read what's next", "text": "Stay close to new research, standards and ideas across IEEE." },
+    { "title": "Compete & get noticed", "text": "Student competitions, awards and scholarships to put your work in front of others." },
+    { "title": "Lead something real", "text": "Run events, start projects and grow as a leader inside the chapter." },
+    { "title": "A career head start", "text": "Mentoring, career resources and a network that follows you after graduation." }
+  ],
+  "faq": [
+    {
+      "q": "Who can join the chapter?",
+      "a": "Any KL University student who is curious about vehicles, wireless technology, electronics or transport — whatever your branch or year."
+    },
+    {
+      "q": "Do I need to be an IEEE member?",
+      "a": "Many chapter activities are open to all students. To become an official chapter member you'll need IEEE student membership, and you can add IEEE VTS membership alongside it."
+    },
+    {
+      "q": "How much does IEEE student membership cost?",
+      "a": "Fees depend on your country and are updated each year, so check the current price on ieee.org before you sign up."
+    },
+    {
+      "q": "What kind of events do you run?",
+      "a": "Workshops, expert talks, technical sessions and hands-on projects across electric vehicles, wireless networks and intelligent transport."
+    },
+    {
+      "q": "How can I get involved beyond attending?",
+      "a": "Volunteer for an event, help organise, write, design or build. Reach out to any member of the team — there's always room for more hands."
+    },
+    {
+      "q": "How do I stay updated?",
+      "a": "Use the Join button to register your interest and we'll keep you posted as new events are announced."
+    }
+  ],
+  "gallery": [
+    { "src": "/images/gallery/lab-collab.webp", "alt": "Engineering students working together on hardware in a lab", "kicker": "Build together", "caption": "Curiosity becomes collaboration." },
+    { "src": "/images/gallery/ev-charging.webp", "alt": "Close-up of an electric vehicle charging connector", "kicker": "Explore mobility", "caption": "Ideas for a connected world." },
+    { "src": "/images/gallery/mobility-night.webp", "alt": "Electric car driving through a city at night", "kicker": "Move forward", "caption": "Technology in motion." }
+  ]
+}
