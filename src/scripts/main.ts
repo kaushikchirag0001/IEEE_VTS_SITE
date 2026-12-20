@@ -579,14 +579,14 @@ function fillProfile(i: number) {
     const lab = document.createElement("span"); lab.className = "card__slot-label mono"; lab.textContent = "Portrait · coming soon";
     slot.append(ini, lab); photo.append(slot);
   }
-  if (m.ripple && m.photo && !reduced) {
+  if (m.ripple && m.photo) {
     const hint = document.createElement("span"); hint.className = "ripple-hint mono"; hint.setAttribute("aria-hidden", "true");
     hint.innerHTML = '≈ <span class="hint-hover">move over me</span><span class="hint-tap">tap me</span>';
     photo.append(hint);
     const src = m.photo, want = i;
     import("./ripple").then(({ createRipple }) => {
       if (current !== want || profile.hidden || profileRipple) return;
-      try { profileRipple = createRipple(photo, src); } catch (err) { console.warn("Ripple unavailable", err); }
+      try { profileRipple = createRipple(photo, src, { gentle: reduced }); } catch (err) { console.warn("Ripple unavailable", err); }
     });
   }
   const idx = `${String(i + 1).padStart(2, "0")}/${String(team.length).padStart(2, "0")}`;
@@ -692,12 +692,12 @@ $$("[data-card-open]").forEach((btn) => {
   btn.addEventListener("click", () => openProfile(i, btn));
 });
 // webmaster signature ripple on the deck card (created on first hover / tap)
-if (!reduced) $$("[data-ripple]").forEach((el) => {
+$$("[data-ripple]").forEach((el) => {
   let started = false;
   const start = () => {
     if (started) return; started = true;
     import("./ripple").then(({ createRipple }) => {
-      try { createRipple(el, el.dataset.ripple!); } catch (err) { console.warn("Ripple unavailable", err); }
+      try { createRipple(el, el.dataset.ripple!, { gentle: reduced }); } catch (err) { console.warn("Ripple unavailable", err); }
     });
   };
   el.addEventListener("pointerenter", start);

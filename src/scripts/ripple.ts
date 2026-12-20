@@ -23,12 +23,13 @@ const SIM = /* glsl */ `
   uniform vec3 uDrop;     // xy = uv, z = strength
   uniform float uRadius;
   uniform vec2 uAspect;
+  uniform float uDamp;
   varying vec2 vUv;
   void main() {
     vec4 c = texture2D(uPrev, vUv);
     float n = texture2D(uPrev, vUv + vec2(uTexel.x, 0.0)).r + texture2D(uPrev, vUv - vec2(uTexel.x, 0.0)).r
             + texture2D(uPrev, vUv + vec2(0.0, uTexel.y)).r + texture2D(uPrev, vUv - vec2(0.0, uTexel.y)).r;
-    float next = (n * 0.5 - c.g) * 0.982;
+    float next = (n * 0.5 - c.g) * uDamp;
     vec2 d = (vUv - uDrop.xy) * uAspect;
     next += uDrop.z * exp(-dot(d, d) / (uRadius * uRadius));
     gl_FragColor = vec4(next, c.r, 0.0, 1.0);
@@ -65,7 +66,9 @@ const VIEW = /* glsl */ `
   }
 `;
 
-export function createRipple(host: HTMLElement, src: string): Ripple {
+export function createRipple(host: HTMLElement, src: string, opts: { gentle?: boolean } = {}): Ripple {
+  // gentle = visitor has Reduce motion on: smaller waves that settle quickly, still only moved by their own pointer
+  const gentle = !!opts.gentle;
   const canvas = document.createElement("canvas");
   canvas.className = "ripple-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -89,6 +92,7 @@ export function createRipple(host: HTMLElement, src: string): Ripple {
     uniforms: {
       uPrev: { value: rtA.texture }, uTexel: { value: new Vector2(1 / simW, 1 / simH) },
       uDrop: { value: new Vector3(0, 0, 0) }, uRadius: { value: 0.035 }, uAspect: { value: new Vector2(1, 1.25) },
+      uDamp: { value: gentle ? 0.974 : 0.982 },
     },
   });
   const viewMat = new ShaderMaterial({
@@ -131,7 +135,7 @@ export function createRipple(host: HTMLElement, src: string): Ripple {
     }
     simMat.uniforms.uAspect.value.set(1, 1 / a);
     small = w < 320;
-    viewMat.uniforms.uStrength.value = small ? 1.6 : 0.9; // the little deck card needs a stronger bend to read
+    viewMat.uniforms.uStrength.value = (small ? 1.6 : 0.9) * (gentle ? 0.85 : 1); // the little deck card needs a stronger bend to read
     const nw = 160, nh = Math.round(160 / a);
     if (nw !== simW || nh !== simH) {
       simW = nw; simH = nh;
