@@ -30,69 +30,11 @@
     ]
   },
   {
-    "name": "Chirag Sharma",
-    "role": "Webmaster",
-    "photo": "/images/team/chirag-sharma.webp",
-    "linkedin": "https://www.linkedin.com/in/chiragsharma0001",
-    "bio": "IEEE VTS web developer and ECE student passionate about embedded systems, AI and cybersecurity — building innovative digital experiences.",
-    "interests": [
-      "Embedded Systems",
-      "Artificial Intelligence",
-      "Web Development"
-    ],
-    "details": [
-      [
-        "Branch",
-        "ECE"
-      ],
-      [
-        "Year",
-        "3rd year"
-      ]
-    ]
-  },
-  {
     "name": "Pusarla Sai Venkat Ramana",
     "role": "Chairperson",
-    "photo": null,
+    "photo": "/images/team/pusarla-sai-venkat-ramana.webp",
     "linkedin": "https://www.linkedin.com/in/pusarla-sai-venkat-ramana-a44931300",
     "bio": "Leads the chapter — setting its direction, bringing the team together and representing IEEE VTS at KL University.",
-    "interests": [],
-    "details": [
-      [
-        "Branch",
-        "ECE"
-      ],
-      [
-        "Year",
-        "4th year"
-      ]
-    ]
-  },
-  {
-    "name": "Vamsi Surya Nulu",
-    "role": "Treasurer",
-    "photo": null,
-    "linkedin": "https://www.linkedin.com/in/vamsi-surya-nulu-317b99334",
-    "bio": "Manages the chapter's budget and resources so that events and projects can actually happen.",
-    "interests": [],
-    "details": [
-      [
-        "Branch",
-        "ECE"
-      ],
-      [
-        "Year",
-        "4th year"
-      ]
-    ]
-  },
-  {
-    "name": "Gnana Deepika Kuthani",
-    "role": "Secretary",
-    "photo": null,
-    "linkedin": "https://www.linkedin.com/in/gnana-deepika-kuthani-5466b2354",
-    "bio": "Keeps the chapter organised — records, communication and making sure nothing falls through the cracks.",
     "interests": [],
     "details": [
       [
@@ -140,5 +82,81 @@
         "4th year"
       ]
     ]
+  },
+  {
+    "name": "Gnana Deepika Kuthani",
+    "role": "Secretary",
+    "photo": "/images/team/gnana-deepika-kuthani.webp",
+    "linkedin": "https://www.linkedin.com/in/gnana-deepika-kuthani-5466b2354",
+    "bio": "Keeps the chapter organised — records, communication and making sure nothing falls through the cracks.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Vamsi Surya Nulu",
+    "role": "Treasurer",
+    "photo": "/images/team/vamsi-surya-nulu.webp",
+    "linkedin": "https://www.linkedin.com/in/vamsi-surya-nulu-317b99334",
+    "bio": "Manages the chapter's budget and resources so that events and projects can actually happen.",
+    "interests": [],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "4th year"
+      ]
+    ]
+  },
+  {
+    "name": "Chirag Sharma",
+    "role": "Webmaster",
+    "photo": "/images/team/chirag-sharma.webp",
+    "linkedin": "https://www.linkedin.com/in/chiragsharma0001",
+    "bio": "IEEE VTS web developer and ECE student passionate about embedded systems, AI and cybersecurity — building innovative digital experiences.",
+    "interests": [
+      "Embedded Systems",
+      "Artificial Intelligence",
+      "Web Development"
+    ],
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "3rd year"
+      ]
+    ]
+  },
+  {
+    "name": "Roshan Kumar",
+    "role": "Student Member",
+    "photo": "/images/team/roshan-kumar.webp",
+    "linkedin": "",
+    "bio": "Part of the chapter's student team — helping with events, projects and everything in between.",
+    "details": [
+      [
+        "Branch",
+        "ECE"
+      ],
+      [
+        "Year",
+        "3rd year"
+      ]
+    ],
+    "interests": []
   }
 ]
