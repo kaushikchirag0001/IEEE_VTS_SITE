@@ -1,13 +1,14 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import site from "../data/site.json";
 import { startScope } from "./scope";
 import type { HeroScene } from "./hero3d";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
 // dev aid: ?timescale=0.2 plays every animation in slow motion
 { const ts = Number(new URLSearchParams(location.search).get("timescale")); if (ts > 0) gsap.globalTimeline.timeScale(ts); }
 
@@ -799,6 +800,250 @@ function initFaq() {
 /* ------------------------------------------------------------------ */
 /* Gallery: drag with inertia + inner parallax                        */
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* Events: upcoming/past switch, type filters, search, ticket cards     */
+/* ------------------------------------------------------------------ */
+function initEvents() {
+  const secEl = $("[data-events]");
+  if (!secEl) return;
+  const sec: HTMLElement = secEl;
+  const D = reduced ? 0 : 1;
+  const grid = $("[data-evgrid]", sec)!;
+  const cards = $$<HTMLElement>("[data-ev]", sec);
+  const pills = $$<HTMLButtonElement>("[data-evtype]", sec);
+  const modes = $$<HTMLButtonElement>("[data-evmode]", sec);
+  const blob = $("[data-evblob]", sec)!;
+  const thumb = $("[data-evthumb]", sec)!;
+  const input = $<HTMLInputElement>("[data-evsearch]", sec)!;
+  const empty = $("[data-evempty]", sec)!;
+  const shownEl = $("[data-evshown]", sec)!;
+  const titles = new Map(cards.map((c) => [c, $("[data-evtitle]", c)!.textContent || ""]));
+  let mode: "upcoming" | "past" = "upcoming", type = "All", q = "";
+
+  const startOf = (c: HTMLElement) => +new Date(c.dataset.start!);
+  const endOf = (c: HTMLElement) => +new Date(c.dataset.end!);
+  const isPast = (c: HTMLElement) => endOf(c) < Date.now();
+  const inMode = (c: HTMLElement) => (mode === "past" ? isPast(c) : !isPast(c));
+  const matches = (c: HTMLElement) => inMode(c) && (type === "All" || c.dataset.type === type) && (!q || c.dataset.search!.includes(q));
+
+  // a number that rolls to its new value
+  const roll = (el: HTMLElement, to: number) => {
+    const from = Number(el.textContent) || 0;
+    if (from === to) return;
+    if (!D) { el.textContent = String(to); return; }
+    const o = { v: from };
+    gsap.to(o, { v: to, duration: 0.6, ease: "power2.out", onUpdate: () => { el.textContent = String(Math.round(o.v)); } });
+    gsap.fromTo(el, { yPercent: to > from ? 40 : -40, opacity: 0.3 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: "expo.out" });
+  };
+
+  const esc = (t: string) => t.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]!));
+  const highlight = (c: HTMLElement) => {
+    const t = titles.get(c)!, el = $("[data-evtitle]", c)!;
+    if (!q) { el.textContent = t; return; }
+    const i = t.toLowerCase().indexOf(q);
+    el.innerHTML = i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
+  };
+
+  // live / completed badges, past styling, countdowns
+  const two = (n: number) => String(n).padStart(2, "0");
+  function tickCountdowns() {
+    const now = Date.now();
+    cards.forEach((c) => {
+      const s = startOf(c), e = endOf(c);
+      const live = now >= s && now <= e, past = now > e;
+      $("[data-evlive]", c)!.hidden = !live;
+      $("[data-evdone]", c)!.hidden = !past;
+      c.classList.toggle("is-past", past);
+      const reg = $("[data-evreg]", c); if (reg) reg.hidden = past;
+      const cal = $("[data-evcal]", c); if (cal) cal.hidden = past;
+      const recap = $("[data-evrecap]", c); if (recap) recap.hidden = !past;
+      const box = $("[data-evcountdown]", c)!;
+      if (past) { box.textContent = ""; return; }
+      if (live) { box.innerHTML = "<span>Happening now</span>"; return; }
+      let r = Math.max(0, Math.floor((s - now) / 1000));
+      const d = Math.floor(r / 86400); r -= d * 86400;
+      const h = Math.floor(r / 3600); r -= h * 3600;
+      const m = Math.floor(r / 60), sec2 = r - m * 60;
+      box.innerHTML = `<span>Starts in</span><b>${d}</b>d<b>${two(h)}</b>h<b>${two(m)}</b>m<b>${two(sec2)}</b>s`;
+    });
+  }
+
+  const moveBlob = (to: HTMLElement, instant = false) => {
+    const wrap = to.parentElement!;
+    const x = to.offsetLeft, w = to.offsetWidth;
+    if (instant || !D) { gsap.set(blob, { x, width: w }); return; }
+    // stretch across to the new pill, then snap to it, like a drop of ink
+    const cx = gsap.getProperty(blob, "x") as number, cw = gsap.getProperty(blob, "width") as number;
+    const left = Math.min(cx, x), right = Math.max(cx + cw, x + w);
+    gsap.timeline()
+      .to(blob, { x: left, width: right - left, duration: 0.22, ease: "power2.in" })
+      .to(blob, { x, width: w, duration: 0.55, ease: "expo.out" });
+    // keep the chosen pill in view when the row scrolls
+    const target = Math.max(0, x - wrap.clientWidth / 2 + w / 2);
+    wrap.scrollTo({ left: target, behavior: reduced ? "auto" : "smooth" });
+  };
+  const moveThumb = (to: HTMLElement, instant = false) =>
+    gsap.to(thumb, { x: to.offsetLeft - 4, width: to.offsetWidth, duration: instant ? 0 : 0.6 * D, ease: "expo.out" });
+
+  function emptyCopy(anyInMode: boolean) {
+    const kicker = $("[data-evempty-kicker]", sec)!, title = $("[data-evempty-title]", sec)!, text = $("[data-evempty-text]", sec)!;
+    const clear = $("[data-evclear]", sec)!, notify = $("[data-evempty-notify]", sec)!, scan = $("[data-evscan]", sec)!;
+    const filtered = !!q || type !== "All";
+    clear.hidden = !filtered;
+    notify.hidden = filtered;
+    if (filtered && anyInMode) {
+      kicker.textContent = "No match";
+      title.innerHTML = q ? `Nothing on the radar for <span class="serif">“${esc(q)}”.</span>` : `No ${esc(type.toLowerCase())}s <span class="serif">${mode === "past" ? "yet." : "scheduled."}</span>`;
+      text.textContent = "Try another type or a different word — or clear the filters to see everything.";
+      scan.textContent = "No signal on this channel";
+    } else if (mode === "past") {
+      kicker.textContent = "Archive";
+      title.innerHTML = filtered ? `No ${esc(type.toLowerCase())}s <span class="serif">yet.</span>` : `The archive starts with <span class="serif">our first event.</span>`;
+      text.textContent = "Every workshop, talk and hackathon we run will be kept here — with photos and recaps.";
+      scan.textContent = "Waiting for the first signal";
+    } else {
+      kicker.textContent = "Upcoming";
+      title.innerHTML = filtered ? `No ${esc(type.toLowerCase())}s <span class="serif">scheduled.</span>` : `Next transmission:<br /><span class="serif">soon.</span>`;
+      text.textContent = "The chapter calendar is being drawn up. The first workshops and talks will land here — follow along so you hear first.";
+      scan.textContent = "Scanning for signal";
+    }
+  }
+
+  let firstRun = true;
+  function apply(how: "filter" | "mode" | "init" = "filter") {
+    tickCountdowns();
+    // counts per type for the current mode
+    const counts: Record<string, number> = { All: 0 };
+    cards.filter(inMode).forEach((c) => { counts.All++; counts[c.dataset.type!] = (counts[c.dataset.type!] || 0) + 1; });
+    pills.forEach((p) => {
+      const n = counts[p.dataset.evtype!] || 0;
+      roll($("[data-evcount]", p)!, n);
+      p.classList.toggle("is-empty", n === 0);
+    });
+    const show = cards.filter(matches).sort((a, b) => (mode === "past" ? startOf(b) - startOf(a) : startOf(a) - startOf(b)));
+    const flipState = Flip.getState(cards);
+    const h0 = grid.offsetHeight;
+    cards.forEach((c) => { c.hidden = !show.includes(c); highlight(c); });
+    show.forEach((c) => grid.append(c));                    // sort order
+    grid.classList.toggle("is-empty", show.length === 0);
+    roll(shownEl, show.length);
+    $("[data-evheading]", sec)!.textContent = mode === "past" ? "Past events & recaps" : "Upcoming events & registrations";
+    $("[data-evlabel]", sec)!.textContent = mode === "past" ? (show.length === 1 ? "past event" : "past events") : (show.length === 1 ? "upcoming session" : "upcoming sessions");
+
+    const wasEmpty = !empty.hidden;
+    emptyCopy(counts.All > 0);
+    empty.hidden = show.length > 0;
+    if (!empty.hidden && (!wasEmpty || how !== "filter") && D && !firstRun) {
+      gsap.fromTo(empty, { y: 40, opacity: 0, clipPath: "inset(0% 0% 100% 0% round 32px)" }, { y: 0, opacity: 1, clipPath: "inset(0% 0% 0% 0% round 32px)", duration: 0.9, ease: "expo.out", clearProps: "clipPath" });
+      gsap.from($$(".evempty__copy > *", sec), { y: 24, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.07, delay: 0.1 });
+    }
+    firstRun = false;
+    if (how === "init" || !D) return;
+    if (how === "mode") {
+      // a deck being turned over: old cards fold away, new ones flip up
+      gsap.fromTo(show, { rotationX: -70, y: 50, opacity: 0, transformPerspective: 900, transformOrigin: "50% 0%" },
+        { rotationX: 0, y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.07, clearProps: "transform,opacity" });
+      return;
+    }
+    // hold the grid's height while cards move, then ease it to the new size, so the page below doesn't jump
+    const h1 = grid.offsetHeight;
+    if (h0 && h1) gsap.fromTo(grid, { height: h0 }, { height: h1, duration: 0.7, ease: "expo.out", clearProps: "height" });
+    Flip.from(flipState, {
+      targets: cards, duration: 0.7, ease: "expo.out", absolute: true, stagger: 0.03, nested: true,
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.86, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }),
+      onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.86, duration: 0.35, ease: "power2.in" }),
+    });
+  }
+
+  pills.forEach((p) => p.addEventListener("click", () => {
+    if (p.dataset.evtype === type) return;
+    type = p.dataset.evtype!;
+    pills.forEach((x) => { const on = x === p; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on)); });
+    moveBlob(p);
+    apply("filter");
+  }));
+  modes.forEach((m) => m.addEventListener("click", () => {
+    if (m.dataset.evmode === mode) return;
+    mode = m.dataset.evmode as "upcoming" | "past";
+    modes.forEach((x) => x.setAttribute("aria-selected", String(x === m)));
+    moveThumb(m);
+    apply("mode");
+  }));
+  let t: ReturnType<typeof setTimeout> | undefined;
+  input.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(() => { const v = input.value.trim().toLowerCase(); if (v !== q) { q = v; apply("filter"); } }, 160);
+  });
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape" && input.value) { e.stopPropagation(); input.value = ""; q = ""; apply("filter"); } });
+  // "/" jumps to search, like most sites with a search box
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey) return;
+    const a = document.activeElement as HTMLElement | null;
+    if (a && (a.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(a.tagName))) return;
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    e.preventDefault(); input.focus();
+  });
+  $("[data-evclear]", sec)!.addEventListener("click", () => {
+    input.value = ""; q = ""; type = "All";
+    const all = pills[0];
+    pills.forEach((x) => { const on = x === all; x.classList.toggle("is-on", on); x.setAttribute("aria-selected", String(on)); });
+    moveBlob(all);
+    apply("filter");
+  });
+
+  // tilt on hover
+  if (finePointer && !reduced) {
+    cards.forEach((c) => {
+      const tilt = $("[data-evtilt]", c)!;
+      c.addEventListener("pointermove", (e) => {
+        const r = c.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        gsap.to(tilt, { rotationY: px * 8, rotationX: -py * 6, y: -6, duration: 0.6, ease: "power3.out" });
+      });
+      c.addEventListener("pointerleave", () => gsap.to(tilt, { rotationY: 0, rotationX: 0, y: 0, duration: 0.9, ease: "expo.out" }));
+    });
+  }
+
+  apply("init");
+  requestAnimationFrame(() => { moveBlob(pills[0], true); moveThumb(modes[0], true); });
+  window.addEventListener("resize", () => {
+    const on = pills.find((p) => p.classList.contains("is-on")); if (on) moveBlob(on, true);
+    const m = modes.find((x) => x.getAttribute("aria-selected") === "true"); if (m) moveThumb(m, true);
+  });
+
+  // countdowns tick each second while the section is on screen
+  let timer = 0;
+  ScrollTrigger.create({
+    trigger: sec, start: "top bottom", end: "bottom top",
+    onToggle: (st) => { clearInterval(timer); if (st.isActive) { tickCountdowns(); timer = window.setInterval(tickCountdowns, 1000); } },
+  });
+
+  // entrance: the bar rises, pills cascade in, cards flip up row by row
+  if (!reduced) {
+    const bar = $("[data-evbar]", sec)!;
+    const visibleCards = cards.filter((c) => !c.hidden);
+    gsap.set(visibleCards, { opacity: 0 });
+    ScrollTrigger.create({
+      trigger: bar, start: "top 85%", once: true,
+      onEnter: () => {
+        gsap.timeline()
+          .from(bar, { y: 40, opacity: 0, clipPath: "inset(0% 50% 0% 50% round 28px)", duration: 1.1, ease: "expo.out", clearProps: "clipPath" })
+          .from($$(".evmode__btn, .evpill, .evsearch", bar), { y: 16, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.04 }, 0.25)
+          .add(() => { const on = pills.find((p) => p.classList.contains("is-on")); if (on) moveBlob(on, true); }, 0.3)
+          .fromTo(blob, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.out", transformOrigin: "0% 50%" }, 0.45)
+          .from(".evhead > *", { y: 20, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.08 }, 0.35)
+          .fromTo(visibleCards, { opacity: 0, y: 70, rotationX: -40, transformPerspective: 1000, transformOrigin: "50% 0%" },
+            { opacity: 1, y: 0, rotationX: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, clearProps: "transform" }, 0.5);
+        if (!empty.hidden) {
+          gsap.from(empty, { y: 50, opacity: 0, duration: 1.1, ease: "expo.out", delay: 0.5 });
+          gsap.from($$(".evempty__copy > *", sec), { y: 30, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.65 });
+        }
+      },
+    });
+  }
+}
+
 function initGallery() {
   const secEl = $("[data-gstack]");
   if (!secEl) return;
@@ -1209,6 +1454,7 @@ initSignalEdges();
 initFaq();
 initGallery();
 initTeamTiers();
+initEvents();
 initMagnets();
 initCursor();
 const scope = $<HTMLCanvasElement>("[data-scope]");

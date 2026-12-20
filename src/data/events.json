@@ -4,10 +4,14 @@
   "_example": {
     "title": "Intro to V2X communication",
     "date": "2027-01-24T15:00:00+05:30",
+    "endDate": "2027-01-24T17:00:00+05:30",
     "venue": "C-Block Seminar Hall, KL University",
     "type": "Workshop",
+    "speaker": "Speaker name",
     "description": "A hands-on session on how vehicles talk to each other and to the road.",
     "poster": "/images/events/v2x-workshop.webp",
-    "registerUrl": "https://forms.gle/..."
-  }
+    "registerUrl": "https://forms.gle/...",
+    "recapUrl": "https://www.instagram.com/p/..."
+  },
+  "_help": "Put every event in 'upcoming'. Once its endDate passes (or 3 hours after 'date' if no endDate), the site moves it to Past by itself. type: Workshop, Hackathon, Seminar, Technical Talk, Bootcamp or Competition (any other word adds a new filter). poster, speaker, registerUrl, recapUrl and endDate are optional."
 }

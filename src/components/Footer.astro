@@ -38,13 +38,9 @@ const hasJoin = Boolean(site.joinFormUrl);
         <ul>
           {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
           {socials.map(([k, url]) => <li><a href={url} target="_blank" rel="noopener noreferrer">{labels[k] ?? k} ↗</a></li>)}
-          {!site.email && socials.length === 0 && (
-            <>
-              <li><a href={site.links.ieee} target="_blank" rel="noopener noreferrer">IEEE ↗</a></li>
-              <li><a href={site.links.vts} target="_blank" rel="noopener noreferrer">IEEE Vehicular Technology Society ↗</a></li>
-              <li><a href={site.links.university} target="_blank" rel="noopener noreferrer">KL University ↗</a></li>
-            </>
-          )}
+          <li><a href={site.links.ieee} target="_blank" rel="noopener noreferrer">IEEE ↗</a></li>
+          <li><a href={site.links.vts} target="_blank" rel="noopener noreferrer">IEEE Vehicular Technology Society ↗</a></li>
+          <li><a href={site.links.university} target="_blank" rel="noopener noreferrer">KL University ↗</a></li>
         </ul>
       </div>
       <div>

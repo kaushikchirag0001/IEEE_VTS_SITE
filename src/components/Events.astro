@@ -1,65 +1,138 @@
 ---
 import events from "../data/events.json";
-type Ev = { title: string; date: string; venue?: string; type?: string; description?: string; registerUrl?: string };
-const upcoming = (events.upcoming as Ev[]).slice().sort((a, b) => +new Date(a.date) - +new Date(b.date));
-const past = (events.past as Ev[]).slice().sort((a, b) => +new Date(b.date) - +new Date(a.date));
-const fmt = (d: string) =>
-  new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+import site from "../data/site.json";
+const ig = site.socials.instagram;
+const igHandle = ig ? "@" + ig.replace(/\/+$/, "").split("/").pop() : "";
+// Add every event to "upcoming" (or "past") in src/data/events.json.
+// The site sorts them itself: once an event's end time passes, it moves to Past automatically.
+type Ev = {
+  title: string; date: string; endDate?: string; venue?: string; type?: string; speaker?: string;
+  description?: string; poster?: string; registerUrl?: string; recapUrl?: string;
+};
+const all = [...(events.upcoming as Ev[]), ...(events.past as Ev[])]
+  .filter((e) => e && e.title && e.date && !isNaN(+new Date(e.date)))
+  .sort((a, b) => +new Date(a.date) - +new Date(b.date));
+const baseTypes = ["Workshop", "Hackathon", "Seminar", "Technical Talk", "Bootcamp", "Competition"];
+const types = [...baseTypes, ...Array.from(new Set(all.map((e) => e.type || "Event"))).filter((t) => !baseTypes.includes(t))];
+const IST = { timeZone: "Asia/Kolkata" } as const;
+const day = (d: Date) => d.toLocaleDateString("en-IN", { ...IST, day: "2-digit" });
+const mon = (d: Date) => d.toLocaleDateString("en-IN", { ...IST, month: "short", year: "numeric" });
+const wk = (d: Date) => d.toLocaleDateString("en-IN", { ...IST, weekday: "short" });
+const time = (d: Date) => d.toLocaleTimeString("en-IN", { ...IST, hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+const endOf = (e: Ev) => (e.endDate ? new Date(e.endDate) : new Date(+new Date(e.date) + 3 * 3600e3));
+const gcal = (e: Ev) => {
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const p = new URLSearchParams({
+    action: "TEMPLATE", text: `${e.title} · IEEE VTS KL University`,
+    dates: `${f(new Date(e.date))}/${f(endOf(e))}`,
+    location: e.venue || "KL University", details: e.description || "",
+  });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+};
+const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Technical Talk": 3, Bootcamp: 4, Competition: 5 };
 ---
-<section class="events section-pad" id="events" aria-labelledby="events-title">
+<section class="events section-pad" id="events" aria-labelledby="events-title" data-events>
   <div class="wrap">
     <div class="section-head">
       <div>
         <span class="mono eyebrow" data-reveal>04 — Events</span>
         <h2 class="h2" id="events-title" data-split style="margin-top:24px">Ideas meet <span class="serif">action.</span></h2>
       </div>
-      <p class="lede" data-reveal>Workshops, expert talks, technical sessions and hands-on projects — all in one place.</p>
+      <p class="lede" data-reveal>Workshops, expert talks, hackathons and hands-on sessions — find one, add it to your calendar, and register.</p>
     </div>
 
-    {upcoming.length === 0 ? (
-      <div class="events__empty" data-reveal>
-        <div class="events__empty-copy">
-          <span class="mono" style="color:var(--blue)">Upcoming</span>
-          <h3>Next transmission:<br /><span class="serif">soon.</span></h3>
-          <div>
-            <p>The chapter calendar is being drawn up. The first workshops and talks will land here — register your interest and you'll hear first.</p>
-            <div style="margin-top:24px"><a class="pill" href="#contact" data-join>Get notified <span class="arrow">→</span></a></div>
-          </div>
-        </div>
-        <div class="events__scope" aria-hidden="true">
-          <canvas data-scope></canvas>
-          <span class="events__scope-label mono"><span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span>Scanning for signal</span>
-        </div>
+    <div class="evbar" data-evbar>
+      <div class="evmode" role="tablist" aria-label="Show upcoming or past events">
+        <span class="evmode__thumb" aria-hidden="true" data-evthumb></span>
+        <button type="button" role="tab" class="evmode__btn mono" aria-selected="true" data-evmode="upcoming">Upcoming</button>
+        <button type="button" role="tab" class="evmode__btn mono" aria-selected="false" data-evmode="past">Past</button>
       </div>
-    ) : (
-      <div class="event-list">
-        {upcoming.map((e) => (
-          <article class="event-row" data-reveal>
-            <span class="event-row__date mono">{fmt(e.date)}</span>
-            <div>
-              <span class="mono">{e.type}{e.venue ? ` · ${e.venue}` : ""}</span>
-              <h3>{e.title}</h3>
-              {e.description && <p style="margin:8px 0 0;color:var(--ink-2);max-width:60ch">{e.description}</p>}
-            </div>
-            {e.registerUrl && <a class="pill pill--blue" href={e.registerUrl} target="_blank" rel="noopener noreferrer">Register <span class="arrow">↗</span></a>}
-          </article>
+      <div class="evfilters" role="tablist" aria-label="Filter by type" data-evfilters>
+        <span class="evfilters__blob" aria-hidden="true" data-evblob></span>
+        <button type="button" role="tab" class="evpill mono is-on" aria-selected="true" data-evtype="All">All events <span data-evcount="All">0</span></button>
+        {types.map((t) => (
+          <button type="button" role="tab" class="evpill mono" aria-selected="false" data-evtype={t}>{t} <span data-evcount={t}>0</span></button>
         ))}
       </div>
-    )}
+      <label class="evsearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+        <span class="sr-only">Search events</span>
+        <input type="search" placeholder="Search title, venue, speaker…" autocomplete="off" data-evsearch />
+        <kbd class="mono" aria-hidden="true">/</kbd>
+      </label>
+    </div>
 
-    {past.length > 0 && (
-      <div style="margin-top:96px">
-        <span class="mono eyebrow">Past events</span>
-        <div class="event-list" style="margin-top:24px">
-          {past.map((e) => (
-            <article class="event-row" data-reveal>
-              <span class="event-row__date mono">{fmt(e.date)}</span>
-              <div><span class="mono">{e.type}</span><h3>{e.title}</h3></div>
-              <span class="mono">{e.venue}</span>
-            </article>
-          ))}
+    <div class="evhead">
+      <h3 class="evhead__title">
+        <span class="bars is-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span data-evheading>Upcoming events &amp; registrations</span>
+      </h3>
+      <span class="evhead__count mono">Showing <b data-evshown>0</b> <span data-evlabel>upcoming sessions</span></span>
+    </div>
+
+    <div class="evgrid" data-evgrid>
+      {all.map((e) => {
+        const d = new Date(e.date), end = endOf(e), t = e.type || "Event";
+        const search = [e.title, e.venue, e.speaker, t, e.description].filter(Boolean).join(" ").toLowerCase();
+        return (
+          <article class="evcard" data-ev data-type={t} data-start={d.toISOString()} data-end={end.toISOString()} data-search={search} style={`--h:${(hue[t] ?? 6) * 22}deg`}>
+            <div class="evcard__tilt" data-evtilt>
+              <div class="evcard__media">
+                {e.poster ? (
+                  <img src={e.poster} alt="" loading="lazy" decoding="async" />
+                ) : (
+                  <div class="evcard__art" aria-hidden="true">
+                    <span class="evcard__artword">{t}</span>
+                    <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                )}
+                <span class="evcard__type mono">{t}</span>
+                <span class="evcard__live mono" hidden data-evlive><i></i>Live now</span>
+                <span class="evcard__done mono" hidden data-evdone>Completed</span>
+              </div>
+              <div class="evcard__perf" aria-hidden="true"></div>
+              <div class="evcard__body">
+                <div class="evcard__date">
+                  <span class="evcard__day">{day(d)}</span>
+                  <span class="evcard__dm mono"><span>{mon(d)}</span><span>{wk(d)} · {time(d)}</span></span>
+                </div>
+                <h3 class="evcard__title" data-evtitle>{e.title}</h3>
+                <ul class="evcard__meta" role="list">
+                  {e.venue && <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{e.venue}</li>}
+                  {e.speaker && <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>{e.speaker}</li>}
+                </ul>
+                {e.description && <p class="evcard__desc">{e.description}</p>}
+                <div class="evcard__count mono" data-evcountdown aria-live="off"></div>
+                <div class="evcard__actions">
+                  {e.registerUrl && <a class="pill pill--blue evcard__reg" href={e.registerUrl} target="_blank" rel="noopener noreferrer" data-evreg>Register <span class="arrow">↗</span></a>}
+                  <a class="evcard__cal mono" href={gcal(e)} target="_blank" rel="noopener noreferrer" data-evcal>+ Add to calendar</a>
+                  {e.recapUrl && <a class="evcard__cal mono" href={e.recapUrl} target="_blank" rel="noopener noreferrer" data-evrecap hidden>Recap ↗</a>}
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="evempty" data-evempty hidden>
+      <div class="evempty__copy">
+        <span class="mono evempty__kicker" data-evempty-kicker>Upcoming</span>
+        <h3 data-evempty-title>Next transmission:<br /><span class="serif">soon.</span></h3>
+        <div>
+          <p data-evempty-text>The chapter calendar is being drawn up. The first workshops and talks will land here — register your interest and you'll hear first.</p>
+          <div class="evempty__actions">
+            <a class="pill" href="#contact" data-join data-evempty-notify>Get notified <span class="arrow">→</span></a>
+            {ig && <a class="pill pill--ghost ig-pill" href={ig} target="_blank" rel="noopener noreferrer" data-evig><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.3" cy="6.7" r="1" /></svg> {igHandle} <span class="arrow">↗</span></a>}
+            <button type="button" class="pill pill--ghost" data-evclear hidden>Clear filters <span class="arrow">↺</span></button>
+          </div>
         </div>
       </div>
-    )}
+      <div class="events__scope" aria-hidden="true">
+        <canvas data-scope></canvas>
+        <span class="evempty__radar" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="events__scope-label mono"><span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span><span data-evscan>Scanning for signal</span></span>
+      </div>
+    </div>
   </div>
 </section>
