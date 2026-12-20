@@ -626,7 +626,17 @@ function fillProfile(i: number) {
   const pf = $<HTMLAnchorElement>("[data-p-pf]", profile)!;
   pf.hidden = !m.portfolio; if (m.portfolio) pf.href = m.portfolio;
   const mail = $<HTMLAnchorElement>("[data-p-mail]", profile)!;
-  mail.hidden = !m.email; if (m.email) { mail.href = `mailto:${m.email}`; mail.title = m.email; }
+  mail.hidden = !m.email;
+  if (m.email) {
+    // Laptops often have no mail app set up, so mailto: does nothing there; open Gmail's compose window instead.
+    // Phones hand mailto: to their mail app.
+    const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
+    mail.href = touch ? `mailto:${m.email}` : `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.email)}`;
+    if (touch) { mail.removeAttribute("target"); mail.removeAttribute("rel"); } else { mail.target = "_blank"; mail.rel = "noopener noreferrer"; }
+    mail.title = m.email; mail.dataset.email = m.email;
+    mail.setAttribute("aria-label", `Email ${m.name} (${m.email})`);
+    $("[data-p-mail-label]", mail)!.textContent = "Email";
+  }
   const tel = $<HTMLAnchorElement>("[data-p-tel]", profile)!;
   tel.hidden = !m.phone;
   if (m.phone) {
@@ -738,6 +748,16 @@ pFlip.addEventListener("click", (e) => {
   toggleFlip();
 });
 pFlipBtn.addEventListener("click", toggleFlip);
+// clicking Email also copies the address, in case no mail app or Gmail opens
+$("[data-p-mail]", profile)!.addEventListener("click", (e) => {
+  const a = e.currentTarget as HTMLAnchorElement;
+  const addr = a.dataset.email; if (!addr) return;
+  navigator.clipboard?.writeText(addr).then(() => {
+    const label = $("[data-p-mail-label]", a)!;
+    label.textContent = "Copied ✓";
+    setTimeout(() => (label.textContent = "Email"), 2200);
+  }).catch(() => {});
+});
 $$("[data-profile-close]", profile).forEach((el) => el.addEventListener("click", closeProfile));
 $("[data-profile-prev]", profile)!.addEventListener("click", () => stepProfile(-1));
 $("[data-profile-next]", profile)!.addEventListener("click", () => stepProfile(1));
