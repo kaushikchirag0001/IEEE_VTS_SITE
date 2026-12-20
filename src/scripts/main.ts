@@ -800,147 +800,365 @@ function initFaq() {
 /* Gallery: drag with inertia + inner parallax                        */
 /* ------------------------------------------------------------------ */
 function initGallery() {
-  const sec = $("[data-hgal]");
-  if (!sec) return;
-  const pin = $("[data-hgal-pin]", sec)!;
-  const viewport = $("[data-hgal-viewport]", sec)!;
-  const track = $("[data-hgal-track]", sec)!;
-  const items = $$("[data-hgal-item]", sec);
-  const countEl = $("[data-hgal-count]", sec)!;
-  const bar = $("[data-hgal-progress]", sec)!;
-  const pad = (i: number) => String(i + 1).padStart(2, "0");
-  // which photo sits closest to the middle of the screen
-  const syncCount = () => {
-    const mid = window.innerWidth / 2;
-    let best = 0, bestD = Infinity;
-    items.forEach((it, i) => { const r = it.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
-    const t = pad(best);
-    if (countEl.textContent !== t) {
-      countEl.textContent = t;
-      if (!reduced) gsap.fromTo(countEl, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "expo.out" });
-    }
-  };
-
-  // big screens with motion: the section pins and scrolling down slides the photos sideways
-  mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-    const tween = gsap.to(track, {
-      x: () => -dist(), ease: "none",
-      onUpdate() { gsap.set(bar, { scaleX: this.progress() }); syncCount(); },
-      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
-    });
-
-    // title lines rise in as the section arrives
-    gsap.from($$("[data-hgal-title] > span", sec), {
-      yPercent: 70, opacity: 0, rotationX: -40, transformPerspective: 800, transformOrigin: "50% 100%",
-      duration: 1.2, ease: "expo.out", stagger: 0.09,
-      scrollTrigger: { trigger: sec, start: "top 70%", once: true },
-    });
-
-    items.forEach((it) => {
-      const frame = $(".hgal__frame", it)!;
-      const img = $("[data-hgal-img]", it)!;
-      const num = $(".hgal__num", it)!;
-      const cap = $(".hgal__cap", it)!;
-      // each photo opens with a wipe and settles from a slight zoom as it slides in
-      gsap.fromTo(frame, { clipPath: "inset(0% 0% 0% 100% round 28px)" }, {
-        clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "power2.out",
-        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 100%", end: "left 55%", scrub: true },
-      });
-      gsap.fromTo(img, { scale: 1.3 }, {
-        scale: 1, ease: "power2.out",
-        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 100%", end: "left 40%", scrub: true },
-      });
-      // parallax: the photo drifts inside its frame, the number drifts the other way
-      gsap.fromTo(img, { xPercent: 7 }, {
-        xPercent: -7, ease: "none",
-        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left right", end: "right left", scrub: true },
-      });
-      gsap.fromTo(num, { x: 120 }, {
-        x: -60, ease: "none",
-        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left right", end: "right left", scrub: true },
-      });
-      gsap.from(cap, {
-        y: 30, opacity: 0, duration: 0.9, ease: "expo.out",
-        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 70%", toggleActions: "play none none reverse" },
-      });
-    });
-
-    // fast scrolling leans the photos slightly, then they spring back
-    const skewTo = gsap.quickTo(items.map((it) => $(".hgal__frame", it)!), "skewX", { duration: 0.6, ease: "power3.out" });
-    const st = tween.scrollTrigger!;
-    const onTick = () => { skewTo(gsap.utils.clamp(-5, 5, st.getVelocity() / -320)); };
-    gsap.ticker.add(onTick);
-
-    return () => { gsap.ticker.remove(onTick); gsap.set([track, bar, ...items.map((it) => $(".hgal__frame", it)!)], { clearProps: "all" }); };
-  });
-
-  // phones and reduced motion: native swipe, the counter and bar follow along
-  mm.add("(max-width: 900px), (prefers-reduced-motion: reduce)", () => {
-    const onScroll = () => {
-      const max = viewport.scrollWidth - viewport.clientWidth;
-      gsap.set(bar, { scaleX: max > 0 ? viewport.scrollLeft / max : 0 });
-      syncCount();
-    };
-    viewport.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    if (!reduced) {
-      gsap.from(items.map((it) => $(".hgal__frame", it)!), {
-        clipPath: "inset(0% 0% 0% 100% round 28px)", duration: 1.2, ease: "expo.inOut", stagger: 0.12,
-        scrollTrigger: { trigger: sec, start: "top 70%", once: true },
-      });
-    }
-    return () => viewport.removeEventListener("scroll", onScroll);
-  });
-
-  // lightbox
-  type Shot = { src: string; alt: string; kicker: string; caption: string };
+  const secEl = $("[data-gstack]");
+  if (!secEl) return;
+  const sec: HTMLElement = secEl;
+  type Shot = { src: string; alt: string; kicker: string; caption: string; category?: string; event?: string; date?: string };
   const shots: Shot[] = JSON.parse($("#gallery-data")?.textContent || "[]");
+  if (!shots.length) return;
+  const catOf = (s: Shot) => s.category || "Moments";
+  const D = reduced ? 0 : 1;                       // all durations scale by this
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  const stage = $("[data-gstage]", sec)!;
+  const deck = $("[data-gdeck]", sec)!;
+  const glows = $$("[data-glow]", sec);
+  const countEl = $("[data-gcount]", sec)!;
+  const totalEl = $("[data-gtotal]", sec)!;
+  const textEl = $("[data-gtext]", sec)!;
+  const ticks = $("[data-gticks]", sec)!;
+  const ring = $("[data-gring]", sec)!;
+  const playBtn = $<HTMLButtonElement>("[data-gplay]", sec)!;
+  const tabs = $$<HTMLButtonElement>("[data-gtab]", sec);
+  const ink = $("[data-gink]", sec)!;
+
+  let list: number[] = shots.map((_, i) => i);      // photos in the current category
+  let order: number[] = [...list];                  // order[0] is the card on top
+  let cardsBy = new Map<number, HTMLButtonElement>();
+  let busy = false;
+  const VIS = 4;                                     // cards visible in the stack
+
+  // where a card sits at depth d: fanned left and right, smaller, darker and further back
+  const pose = (d: number) => {
+    const k = Math.min(d, VIS);
+    const side = k === 0 ? 0 : k % 2 ? 1 : -1;
+    return {
+      x: 0, y: 0, xPercent: side * (5 + k * 5), yPercent: k * 1.2, z: -k * 95,
+      rotation: side * (2.5 + k * 2.2), rotationY: 0, rotationX: 0, scale: 1 - k * 0.035,
+      opacity: d >= VIS ? 0 : 1, zIndex: 100 - d,
+    };
+  };
+  const shade = (el: Element, d: number, dur: number) =>
+    gsap.to($(".gscard__shade", el as HTMLElement), { opacity: Math.min(d, VIS) * 0.2, duration: dur });
+
+  function build() {
+    deck.replaceChildren(); cardsBy = new Map();
+    order.forEach((i) => {
+      const s = shots[i];
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "gscard"; b.dataset.i = String(i);
+      b.setAttribute("aria-label", `Open photo: ${s.caption}`);
+      b.innerHTML = `<img alt="" draggable="false" decoding="async"><span class="gscard__shade"></span><span class="gscard__glare"></span><span class="gscard__tag mono"></span><span class="gscard__zoom" aria-hidden="true">↗</span>`;
+      const img = b.querySelector("img")!; img.src = s.src; img.alt = s.alt;
+      b.querySelector(".gscard__tag")!.textContent = catOf(s);
+      deck.append(b); cardsBy.set(i, b);
+    });
+    ticks.replaceChildren(...list.map((i, n) => {
+      const t = document.createElement("i"); t.title = `Photo ${n + 1}`;
+      t.addEventListener("click", () => goTo(i));
+      return t;
+    }));
+    totalEl.textContent = pad(list.length);
+  }
+
+  function markFront() {
+    order.forEach((i, d) => {
+      const c = cardsBy.get(i)!;
+      c.classList.toggle("is-front", d === 0);
+      c.tabIndex = d === 0 ? 0 : -1;
+      c.setAttribute("aria-hidden", d === 0 ? "false" : "true");
+    });
+  }
+
+  function layout(dur = 0.9, stagger = 0.05, skip?: number) {
+    order.forEach((i, d) => {
+      if (i === skip) return;
+      const c = cardsBy.get(i)!;
+      const p = pose(d);
+      gsap.set(c, { zIndex: p.zIndex });
+      gsap.to(c, { ...p, duration: dur * D, ease: "expo.out", delay: d * stagger * D, overwrite: "auto" });
+      shade(c, d, dur * D);
+    });
+    markFront();
+  }
+
+  // the text, counter, ticks and background glow follow the top card
+  let glowOn = 0, firstInfo = true;
+  function info() {
+    const s = shots[order[0]];
+    const n = list.indexOf(order[0]);
+    const swap = () => {
+      $("[data-gcat]", sec)!.textContent = catOf(s);
+      $("[data-gcap]", sec)!.textContent = s.caption;
+      $("[data-gmeta]", sec)!.textContent = [s.event, s.date, s.kicker].filter(Boolean).join("  ·  ");
+    };
+    if (firstInfo || !D) { swap(); countEl.textContent = pad(n + 1); firstInfo = false; }
+    else {
+      gsap.timeline()
+        .to(textEl, { yPercent: -105, duration: 0.35, ease: "power3.in" })
+        .add(swap)
+        .fromTo(textEl, { yPercent: 105 }, { yPercent: 0, duration: 0.7, ease: "expo.out" });
+      gsap.timeline()
+        .to(countEl, { yPercent: -60, opacity: 0, duration: 0.25, ease: "power2.in" })
+        .add(() => { countEl.textContent = pad(n + 1); })
+        .fromTo(countEl, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" });
+    }
+    $$("i", ticks).forEach((t, k) => t.classList.toggle("is-on", k === n));
+    // cross-fade the blurred colour glow to the new photo
+    const next = glows[1 - glowOn], prev = glows[glowOn];
+    next.style.backgroundImage = `url("${s.src}")`;
+    gsap.to(next, { opacity: 0.55, duration: 1.2 * D, ease: "power2.out" });
+    gsap.to(prev, { opacity: 0, duration: 1.2 * D, ease: "power2.out" });
+    glowOn = 1 - glowOn;
+  }
+
+  // throw the top card away (dir -1 = left, 1 = right); it tucks in at the back
+  function next(dir: 1 | -1 = -1) {
+    if (busy || order.length < 2) { if (order.length < 2) wiggle(); return; }
+    busy = true;
+    const f = cardsBy.get(order[0])!;
+    order.push(order.shift()!);
+    const w = stage.clientWidth;
+    gsap.timeline({ onComplete: () => { busy = false; } })
+      .to(f, { x: dir * w * 0.62, y: -30, rotation: dir * 16, rotationY: dir * -28, z: 80, duration: 0.5 * D, ease: "power3.in", overwrite: "auto" })
+      .add(() => { gsap.set(f, { zIndex: 0 }); layout(0.9, 0.05, order[order.length - 1]); info(); restartAuto(); }, 0.22 * D)
+      .add(() => {
+        const d = order.length - 1, p = pose(d);
+        gsap.to(f, { ...p, zIndex: 0, duration: 0.85 * D, ease: "expo.out", onComplete: () => { gsap.set(f, { zIndex: p.zIndex }); } });
+        shade(f, d, 0.6 * D);
+      }, 0.5 * D);
+  }
+  // bring the back card round to the front
+  function prev() {
+    if (busy || order.length < 2) { if (order.length < 2) wiggle(); return; }
+    busy = true;
+    order.unshift(order.pop()!);
+    const f = cardsBy.get(order[0])!;
+    const w = stage.clientWidth;
+    gsap.timeline({ onComplete: () => { busy = false; } })
+      .to(f, { x: -w * 0.6, y: -30, rotation: -16, rotationY: 28, z: 80, opacity: 1, duration: 0.4 * D, ease: "power2.out", overwrite: "auto" })
+      .add(() => { gsap.set(f, { zIndex: 200 }); })
+      .to(f, { ...pose(0), zIndex: 200, duration: 0.8 * D, ease: "expo.out" })
+      .add(() => { layout(0.9, 0.04, order[0]); info(); restartAuto(); }, 0.25 * D)
+      .add(() => { gsap.set(f, { zIndex: 100 }); shade(f, 0, 0.3); });
+  }
+  function goTo(i: number) {
+    if (busy || order[0] === i) return;
+    const k = order.indexOf(i); if (k < 0) return;
+    order = [...order.slice(k), ...order.slice(0, k)];
+    const f = cardsBy.get(i)!;
+    gsap.set(f, { zIndex: 200 });
+    gsap.fromTo(f, { y: -40 }, { y: 0, duration: 0.6 * D, ease: "expo.out" });
+    layout(0.9, 0.04); info(); restartAuto();
+  }
+  function wiggle() {
+    const f = cardsBy.get(order[0]); if (!f || !D) return;
+    gsap.fromTo(f, { rotation: -3 }, { rotation: 0, duration: 0.8, ease: "elastic.out(1, 0.3)" });
+  }
+
+  // deal the deck in (first view and after changing category)
+  function deal() {
+    order.forEach((i, d) => {
+      const c = cardsBy.get(i)!;
+      const p = pose(d);
+      gsap.set(c, { zIndex: p.zIndex });
+      gsap.fromTo(c, { y: 380, rotation: gsap.utils.random(-28, 28), rotationX: -30, scale: 0.9, opacity: 0, xPercent: 0, z: 0 },
+        { ...p, duration: 1.1 * D, ease: "expo.out", delay: (Math.min(order.length, VIS) - d) * 0.09 * D });
+      shade(c, d, 0.6 * D);
+    });
+    markFront(); info();
+  }
+
+  // category tabs: the ink slides over, the cards gather up and a new deck is dealt
+  const moveInk = (t: HTMLElement, dur = 0.7) => {
+    const r = t.getBoundingClientRect(), pr = t.parentElement!.getBoundingClientRect();
+    gsap.to(ink, { x: r.left - pr.left + t.parentElement!.scrollLeft + 14, width: r.width - 28, duration: dur * D, ease: "expo.out" });
+  };
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    if (t.getAttribute("aria-selected") === "true" || busy) return;
+    busy = true;
+    tabs.forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+    moveInk(t);
+    const c = t.dataset.gtab!;
+    const cards = [...cardsBy.values()];
+    gsap.to(cards, {
+      y: -60, scale: 0.8, rotation: () => gsap.utils.random(-14, 14), opacity: 0, duration: 0.4 * D, ease: "power2.in", stagger: 0.03 * D,
+      onComplete: () => {
+        list = shots.map((_, i) => i).filter((i) => c === "All" || catOf(shots[i]) === c);
+        order = [...list]; build(); deal(); restartAuto();
+        busy = false;
+      },
+    });
+  }));
+  window.addEventListener("resize", () => { const t = tabs.find((x) => x.getAttribute("aria-selected") === "true"); if (t) moveInk(t, 0); });
+
+  // dragging / swiping the top card
+  let drag: { id: number; x0: number; y0: number; t0: number; dx: number; moved: boolean; card: HTMLElement } | null = null;
+  stage.addEventListener("pointerdown", (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>(".gscard.is-front");
+    if (!card || busy || e.button !== 0) return;
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, moved: false, card };
+    pauseAuto();
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) { drag = null; resumeAuto(); return; }   // a vertical swipe scrolls the page
+      drag.moved = true; stage.setPointerCapture(e.pointerId);
+    }
+    drag.dx = dx;
+    gsap.set(drag.card, { x: dx, y: Math.abs(dx) * -0.06, rotation: dx * 0.05, rotationY: dx * -0.03 });
+    const second = cardsBy.get(order[1]);
+    if (second) gsap.set(second, { scale: 1 - 0.035 + Math.min(1, Math.abs(dx) / 300) * 0.035 });
+  });
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { dx, moved, card, t0 } = drag; drag = null;
+    if (!moved) { resumeAuto(); return; }
+    const v = Math.abs(dx) / Math.max(1, performance.now() - t0);
+    if (Math.abs(dx) > card.offsetWidth * 0.22 || v > 0.7) next(dx < 0 ? -1 : 1);
+    else {
+      gsap.to(card, { x: 0, y: 0, rotation: 0, rotationY: 0, duration: 0.9 * D, ease: "elastic.out(1, 0.55)" });
+      const second = cardsBy.get(order[1]); if (second) gsap.to(second, { scale: pose(1).scale, duration: 0.5 });
+      resumeAuto();
+    }
+    card.dataset.dragged = "1"; setTimeout(() => delete card.dataset.dragged, 50);
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  // tilt + glare on the top card
+  if (finePointer && !reduced) {
+    stage.addEventListener("pointermove", (e) => {
+      if (drag || busy) return;
+      const f = (e.target as HTMLElement).closest<HTMLElement>(".gscard.is-front"); if (!f) return;
+      const r = f.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      gsap.to(f, { rotationY: (px - 0.5) * 14, rotationX: (0.5 - py) * 10, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+      f.style.setProperty("--gx", `${px * 100}%`); f.style.setProperty("--gy", `${py * 100}%`);
+    });
+    stage.addEventListener("pointerleave", () => { const f = cardsBy.get(order[0]); if (f && !busy) gsap.to(f, { rotationX: 0, rotationY: 0, duration: 0.8, ease: "expo.out" }); });
+  }
+
+  // clicking the top card opens it full-screen; clicking a card behind brings it forward
+  deck.addEventListener("click", (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLElement>(".gscard"); if (!c || c.dataset.dragged) return;
+    const i = Number(c.dataset.i);
+    if (i === order[0]) openLb(i, c); else goTo(i);
+  });
+  $("[data-gnext]", sec)!.addEventListener("click", () => next(-1));
+  $("[data-gprev]", sec)!.addEventListener("click", () => prev());
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); next(-1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  });
+
+  // slideshow: a ring fills, then the next card is thrown
+  let autoOn = !reduced, inView = false, hover = false, lbOpen = false;
+  let ringTween: gsap.core.Tween | null = null;
+  const AUTO = 5.5;
+  const canRun = () => autoOn && inView && !hover && !lbOpen && !document.hidden && list.length > 1;
+  function restartAuto() {
+    ringTween?.kill();
+    gsap.set(ring, { strokeDashoffset: 100.53 });
+    if (!autoOn) return;
+    ringTween = gsap.to(ring, { strokeDashoffset: 0, duration: AUTO, ease: "none", paused: !canRun(), onComplete: () => next(-1) });
+  }
+  function pauseAuto() { ringTween?.pause(); }
+  function resumeAuto() { if (canRun()) ringTween?.resume(); }
+  const setPlay = (on: boolean) => {
+    autoOn = on;
+    playBtn.setAttribute("aria-pressed", String(on));
+    playBtn.setAttribute("aria-label", on ? "Pause slideshow" : "Play slideshow");
+    $("[data-gplay-label]", playBtn)!.textContent = on ? "Auto" : "Paused";
+    restartAuto();
+  };
+  playBtn.addEventListener("click", () => setPlay(!autoOn));
+  stage.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; pauseAuto(); } });
+  stage.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = false; resumeAuto(); } });
+  // only pause for keyboard focus on the cards themselves, not after clicking a tab or arrow
+  stage.addEventListener("focusin", () => { if (stage.matches(":focus-within") && document.activeElement?.matches(":focus-visible")) { hover = true; pauseAuto(); } });
+  stage.addEventListener("focusout", () => { if (hover && !stage.matches(":hover")) { hover = false; resumeAuto(); } });
+  document.addEventListener("visibilitychange", () => (document.hidden ? pauseAuto() : resumeAuto()));
+
+  // first view: title rises, ghosts settle, the deck is dealt
+  build();
+  if (reduced) { layout(0); info(); setPlay(false); }
+  else {
+    order.forEach((i) => gsap.set(cardsBy.get(i)!, { opacity: 0 }));
+    gsap.set($$(".gstack__ghosts span", sec), { opacity: 0 });
+  }
+  let dealt = reduced;
+  ScrollTrigger.create({
+    trigger: sec, start: "top 65%", end: "bottom 20%",
+    onToggle: (st) => {
+      inView = st.isActive;
+      if (inView && !dealt) {
+        dealt = true;
+        gsap.from($$("[data-gtitle] > span > span", sec), { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.1 });
+        gsap.from($$("[data-gtab]", sec), { y: 18, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.05, delay: 0.2 });
+        gsap.to($$(".gstack__ghosts span", sec), { opacity: (k: number) => [0.55, 0.45, 0.3][k], duration: 1.2, stagger: 0.12, delay: 0.3 });
+        deal();
+        gsap.delayedCall(1.2, restartAuto);
+      } else if (inView) resumeAuto(); else pauseAuto();
+    },
+  });
+  requestAnimationFrame(() => { const t = tabs[0]; if (t) moveInk(t, 0); });
+
+  // ---------- full-screen view, moving through the current category ----------
   const lb = $("[data-lightbox]")!;
-  const img = $<HTMLImageElement>("[data-lb-img]", lb)!;
+  const lbImg = $<HTMLImageElement>("[data-lb-img]", lb)!;
   const bg = $(".lightbox__bg", lb)!;
   const chrome = $$(".lightbox__nav, .lightbox__close, .lightbox__fig figcaption", lb);
-  let at = 0, opener: HTMLElement | null = null, busy = false;
-  const fill = (i: number) => {
-    at = (i + shots.length) % shots.length;
-    img.src = shots[at].src; img.alt = shots[at].alt;
-    $("[data-lb-cap]", lb)!.textContent = shots[at].caption;
-    $("[data-lb-count]", lb)!.textContent = `${String(at + 1).padStart(2, "0")} / ${String(shots.length).padStart(2, "0")} · ${shots[at].kicker}`;
+  let at = 0, opener: HTMLElement | null = null, lbBusy = false;
+  const fill = (k: number) => {
+    at = (k + list.length) % list.length;
+    const s = shots[list[at]];
+    lbImg.src = s.src; lbImg.alt = s.alt;
+    $("[data-lb-cap]", lb)!.textContent = s.caption;
+    $("[data-lb-count]", lb)!.textContent = `${pad(at + 1)} / ${pad(list.length)} · ${catOf(s)}`;
   };
-  const d = reduced ? 0 : 1;
-  const open = async (i: number, from: HTMLElement) => {
-    if (busy) return; busy = true; opener = from;
-    fill(i); lb.hidden = false; lenis?.stop(); document.body.style.overflow = "hidden";
-    try { await img.decode(); } catch {}
-    const a = from.getBoundingClientRect(), b = img.getBoundingClientRect();
-    gsap.timeline({ onComplete: () => { busy = false; $(".lightbox__close", lb)?.focus({ preventScroll: true }); } })
-      .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5 * d }, 0)
-      .fromTo(img, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.max(a.width / b.width, a.height / b.height), opacity: 0.4 },
-        { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.9 * d, ease: "expo.inOut" }, 0)
-      .fromTo(chrome, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 * d, stagger: 0.05, ease: "expo.out" }, 0.5 * d);
-  };
-  const close = () => {
-    if (busy || lb.hidden) return; busy = true;
-    gsap.timeline({ onComplete: () => { lb.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
-      .to(chrome, { opacity: 0, duration: 0.2 * d }, 0)
-      .to(img, { scale: 0.92, opacity: 0, duration: 0.45 * d, ease: "power2.in" }, 0)
-      .to(bg, { opacity: 0, duration: 0.45 * d }, 0.1 * d);
-  };
-  const step = (dir: 1 | -1) => {
-    if (busy) return; busy = true;
-    gsap.timeline({ onComplete: () => { busy = false; } })
-      .to(img, { x: -dir * 80, opacity: 0, duration: 0.28 * d, ease: "power2.in" })
+  async function openLb(i: number, from: HTMLElement) {
+    if (lbBusy) return; lbBusy = true; opener = from; lbOpen = true; pauseAuto();
+    fill(list.indexOf(i)); lb.hidden = false; lenis?.stop(); document.body.style.overflow = "hidden";
+    try { await lbImg.decode(); } catch {}
+    const a = from.getBoundingClientRect(), b = lbImg.getBoundingClientRect();
+    gsap.timeline({ onComplete: () => { lbBusy = false; $(".lightbox__close", lb)?.focus({ preventScroll: true }); } })
+      .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5 * D }, 0)
+      .fromTo(lbImg, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.max(a.width / b.width, a.height / b.height), opacity: 0.4 },
+        { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.9 * D, ease: "expo.inOut" }, 0)
+      .fromTo(chrome, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 * D, stagger: 0.05, ease: "expo.out" }, 0.5 * D);
+  }
+  function closeLb() {
+    if (lbBusy || lb.hidden) return; lbBusy = true;
+    const viewed = list[at];
+    gsap.timeline({ onComplete: () => {
+        lb.hidden = true; lbBusy = false; lbOpen = false; lenis?.start(); document.body.style.overflow = "";
+        gsap.set([lbImg, bg, ...chrome], { clearProps: "all" });
+        if (viewed !== order[0]) goTo(viewed);            // the stack follows what you were looking at
+        (cardsBy.get(viewed) || opener)?.focus({ preventScroll: true });
+        resumeAuto();
+      } })
+      .to(chrome, { opacity: 0, duration: 0.2 * D }, 0)
+      .to(lbImg, { scale: 0.92, opacity: 0, duration: 0.45 * D, ease: "power2.in" }, 0)
+      .to(bg, { opacity: 0, duration: 0.45 * D }, 0.1 * D);
+  }
+  function stepLb(dir: 1 | -1) {
+    if (lbBusy) return; lbBusy = true;
+    gsap.timeline({ onComplete: () => { lbBusy = false; } })
+      .to(lbImg, { x: -dir * 80, opacity: 0, duration: 0.28 * D, ease: "power2.in" })
       .add(() => { fill(at + dir); })
-      .fromTo(img, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * d, ease: "expo.out" });
-  };
-  $$<HTMLElement>("[data-lb]", sec).forEach((t) => t.addEventListener("click", () => open(Number(t.dataset.lb), t)));
-  $$("[data-lb-close]", lb).forEach((el) => el.addEventListener("click", close));
-  $("[data-lb-prev]", lb)!.addEventListener("click", () => step(-1));
-  $("[data-lb-next]", lb)!.addEventListener("click", () => step(1));
+      .fromTo(lbImg, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * D, ease: "expo.out" });
+  }
+  $$("[data-lb-close]", lb).forEach((el) => el.addEventListener("click", closeLb));
+  $("[data-lb-prev]", lb)!.addEventListener("click", () => stepLb(-1));
+  $("[data-lb-next]", lb)!.addEventListener("click", () => stepLb(1));
   lb.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { e.preventDefault(); close(); }
-    else if (e.key === "ArrowRight") step(1);
-    else if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "Escape") { e.preventDefault(); closeLb(); }
+    else if (e.key === "ArrowRight") stepLb(1);
+    else if (e.key === "ArrowLeft") stepLb(-1);
   });
 }
 

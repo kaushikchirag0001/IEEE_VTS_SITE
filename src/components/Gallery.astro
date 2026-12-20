@@ -1,50 +1,69 @@
 ---
 import content from "../data/content.json";
-type Shot = { src: string; alt: string; kicker: string; caption: string };
+// Each photo: src, alt, caption, kicker, category, and optionally event + date.
+// Tabs are built from the categories, so adding a photo with a new category adds a tab.
+type Shot = { src: string; alt: string; kicker: string; caption: string; category?: string; event?: string; date?: string };
 const shots = content.gallery as Shot[];
-const n = (i: number) => String(i + 1).padStart(2, "0");
-const total = n(shots.length - 1);
+const cats = ["All", ...Array.from(new Set(shots.map((s) => s.category || "Moments")))];
+const total = String(shots.length).padStart(2, "0");
+const first = shots[0];
 ---
-<section class="gallery hgal" id="gallery" aria-labelledby="gallery-title" data-hgal>
-  <div class="hgal__pin" data-hgal-pin>
-    <div class="hgal__bar wrap">
-      <span class="mono eyebrow">06 — Gallery</span>
-      <span class="hgal__count mono" aria-hidden="true"><b data-hgal-count>01</b> / {total}</span>
-      <span class="hgal__progress" aria-hidden="true"><i data-hgal-progress></i></span>
+<section class="gstack" id="gallery" aria-labelledby="gallery-title" data-gstack>
+  <div class="gstack__grain" aria-hidden="true"></div>
+
+  <div class="wrap gstack__inner">
+    <header class="gstack__head">
+      <div>
+        <span class="mono eyebrow gstack__eyebrow" data-reveal>06 — Gallery</span>
+        <h2 class="gstack__title" id="gallery-title" data-gtitle>
+          <span><span>Moments in</span></span>
+          <span><span><em class="serif">motion.</em></span></span>
+        </h2>
+      </div>
+      <p class="gstack__lede" data-reveal>Workshops, talks and the ideas we chase — captured along the way. Drag the cards, or use the arrows.</p>
+    </header>
+
+    <div class="gstack__tabs" role="tablist" aria-label="Filter photos by category" data-gtabs>
+      {cats.map((c, i) => (
+        <button type="button" role="tab" class="gstack__tab mono" aria-selected={i === 0 ? "true" : "false"} data-gtab={c}>
+          {c}<sup>{String(c === "All" ? shots.length : shots.filter((s) => (s.category || "Moments") === c).length).padStart(2, "0")}</sup>
+        </button>
+      ))}
+      <span class="gstack__ink" aria-hidden="true" data-gink></span>
     </div>
 
-    <div class="hgal__viewport" data-hgal-viewport>
-      <ul class="hgal__track" data-hgal-track role="list">
-        <li class="hgal__intro" data-hgal-panel>
-          <h2 class="hgal__title" id="gallery-title" data-hgal-title>
-            <span>A glimpse</span>
-            <span>of <em class="serif">what's</em></span>
-            <span><em class="serif">possible.</em></span>
-          </h2>
-          <p class="lede">The ideas we explore, in pictures. Click any photo to see it full-size.</p>
-          <span class="hgal__hint mono" aria-hidden="true"><span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span>Scroll to explore <b>→</b></span>
-        </li>
+    <div class="gstack__body">
+      <div class="gstack__info" aria-live="polite">
+        <div class="gstack__count mono"><b data-gcount>01</b><span>/</span><span data-gtotal>{total}</span></div>
+        <div class="gstack__textmask">
+          <div data-gtext>
+            <span class="gstack__cat mono" data-gcat>{first?.category}</span>
+            <p class="gstack__cap" data-gcap>{first?.caption}</p>
+            <p class="gstack__meta mono" data-gmeta>{first?.kicker}</p>
+          </div>
+        </div>
+        <div class="gstack__ticks" data-gticks aria-hidden="true"></div>
+        <div class="gstack__ctrl">
+          <button type="button" class="gstack__btn" data-gprev aria-label="Previous photo">←</button>
+          <button type="button" class="gstack__btn" data-gnext aria-label="Next photo">→</button>
+          <button type="button" class="gstack__play mono" data-gplay aria-pressed="true" aria-label="Pause slideshow">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" /><circle class="ring" cx="18" cy="18" r="16" data-gring /></svg>
+            <span data-gplay-label>Auto</span>
+          </button>
+        </div>
+      </div>
 
-        {shots.map((s, i) => (
-          <li class:list={["hgal__item", `hgal__item--${i % 3}`]} data-hgal-panel data-hgal-item>
-            <span class="hgal__num" aria-hidden="true">{n(i)}</span>
-            <button type="button" class="hgal__frame" data-lb={i} data-cursor="View" aria-label={`View photo: ${s.caption}`}>
-              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" data-hgal-img />
-              <span class="tile__zoom" aria-hidden="true">↗</span>
-            </button>
-            <div class="hgal__cap">
-              <span class="mono">{n(i)} · {s.kicker}</span>
-              <strong>{s.caption}</strong>
-            </div>
-          </li>
-        ))}
-
-        <li class="hgal__end" data-hgal-panel>
-          <span class="mono eyebrow">Next frame</span>
-          <p class="hgal__endtitle">Your moments<br /><em class="serif">go here next.</em></p>
-          <a class="pill pill--blue" href="#join">Join the chapter <span class="arrow">→</span></a>
-        </li>
-      </ul>
+      <div class="gstack__stage" data-gstage aria-roledescription="carousel" aria-label="Photo stack">
+        <div class="gstack__glow" aria-hidden="true">
+          <span data-glow style={first ? `background-image:url(${first.src})` : ""}></span>
+          <span data-glow></span>
+        </div>
+        <div class="gstack__ghosts" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="gstack__deck" data-gdeck></div>
+        <span class="gstack__drag mono" aria-hidden="true" data-gdrag><span>←</span> Drag <span>→</span></span>
+      </div>
     </div>
   </div>
 

@@ -5,37 +5,71 @@
       "label": "Electrification",
       "title": "Electric mobility",
       "text": "Batteries, charging, power electronics and drives — the engineering behind cleaner movement.",
-      "tags": ["Batteries", "Charging", "Power electronics"]
+      "tags": [
+        "Batteries",
+        "Charging",
+        "Power electronics"
+      ]
     },
     {
       "id": "cav",
       "label": "Connectivity",
       "title": "Connected & autonomous",
       "text": "Sensing, vehicle-to-everything communication and automation for safer journeys.",
-      "tags": ["V2X", "Sensors", "ADAS"]
+      "tags": [
+        "V2X",
+        "Sensors",
+        "ADAS"
+      ]
     },
     {
       "id": "wireless",
       "label": "Communications",
       "title": "Wireless · 5G · 6G",
       "text": "Mobile radio and the networks that keep people, vehicles and infrastructure in touch.",
-      "tags": ["Mobile radio", "Antennas", "Networks"]
+      "tags": [
+        "Mobile radio",
+        "Antennas",
+        "Networks"
+      ]
     },
     {
       "id": "its",
       "label": "Transport",
       "title": "Intelligent transport",
       "text": "Smarter systems for roads, rail and the way whole cities move.",
-      "tags": ["ITS", "Rail", "Smart cities"]
+      "tags": [
+        "ITS",
+        "Rail",
+        "Smart cities"
+      ]
     }
   ],
   "benefits": [
-    { "title": "A global network", "text": "Connect with students and engineers in more than 190 countries." },
-    { "title": "Learn from the field", "text": "Talks, workshops and conferences led by people building the future of mobility." },
-    { "title": "Read what's next", "text": "Stay close to new research, standards and ideas across IEEE." },
-    { "title": "Compete & get noticed", "text": "Student competitions, awards and scholarships to put your work in front of others." },
-    { "title": "Lead something real", "text": "Run events, start projects and grow as a leader inside the chapter." },
-    { "title": "A career head start", "text": "Mentoring, career resources and a network that follows you after graduation." }
+    {
+      "title": "A global network",
+      "text": "Connect with students and engineers in more than 190 countries."
+    },
+    {
+      "title": "Learn from the field",
+      "text": "Talks, workshops and conferences led by people building the future of mobility."
+    },
+    {
+      "title": "Read what's next",
+      "text": "Stay close to new research, standards and ideas across IEEE."
+    },
+    {
+      "title": "Compete & get noticed",
+      "text": "Student competitions, awards and scholarships to put your work in front of others."
+    },
+    {
+      "title": "Lead something real",
+      "text": "Run events, start projects and grow as a leader inside the chapter."
+    },
+    {
+      "title": "A career head start",
+      "text": "Mentoring, career resources and a network that follows you after graduation."
+    }
   ],
   "faq": [
     {
@@ -64,8 +98,32 @@
     }
   ],
   "gallery": [
-    { "src": "/images/gallery/lab-collab.webp", "alt": "Engineering students working together on hardware in a lab", "kicker": "Build together", "caption": "Curiosity becomes collaboration." },
-    { "src": "/images/gallery/ev-charging.webp", "alt": "Close-up of an electric vehicle charging connector", "kicker": "Explore mobility", "caption": "Ideas for a connected world." },
-    { "src": "/images/gallery/mobility-night.webp", "alt": "Electric car driving through a city at night", "kicker": "Move forward", "caption": "Technology in motion." }
+    {
+      "src": "/images/gallery/lab-collab.webp",
+      "alt": "Engineering students working together on hardware in a lab",
+      "kicker": "Build together",
+      "caption": "Curiosity becomes collaboration.",
+      "category": "Workshops",
+      "event": "",
+      "date": ""
+    },
+    {
+      "src": "/images/gallery/ev-charging.webp",
+      "alt": "Close-up of an electric vehicle charging connector",
+      "kicker": "Explore mobility",
+      "caption": "Ideas for a connected world.",
+      "category": "Mobility",
+      "event": "",
+      "date": ""
+    },
+    {
+      "src": "/images/gallery/mobility-night.webp",
+      "alt": "Electric car driving through a city at night",
+      "kicker": "Move forward",
+      "caption": "Technology in motion.",
+      "category": "Mobility",
+      "event": "",
+      "date": ""
+    }
   ]
 }
