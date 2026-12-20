@@ -2,7 +2,7 @@
 import team from "../data/team.json";
 type Member = {
   name: string; role: string; photo: string | null; linkedin?: string; bio?: string;
-  details?: [string, string][]; interests?: string[];
+  details?: [string, string][]; interests?: string[]; ripple?: boolean;
 };
 const members = team as Member[];
 const initials = (name: string) =>
@@ -35,7 +35,8 @@ const data = members.map((m) => ({ ...m, initials: initials(m.name) }));
             <div class="card__tilt" data-card-tilt>
               <button class="card__btn" type="button" data-card-open data-cursor="Open" aria-haspopup="dialog" aria-label={`Open ${m.name}'s card — ${m.role}`}>
                 <span class="card__face card__face--front">
-                  <span class="card__photo">
+                  <span class="card__photo" data-ripple={m.ripple && m.photo ? m.photo : undefined}>
+                    {m.ripple && m.photo && <span class="ripple-hint mono" aria-hidden="true">≈ <span class="hint-hover">hover me</span><span class="hint-tap">tap me</span></span>}
                     {m.photo
                       ? <img src={m.photo} alt="" width="720" height="900" loading="lazy" decoding="async" />
                       : (

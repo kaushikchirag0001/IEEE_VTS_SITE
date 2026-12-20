@@ -554,7 +554,7 @@ if (finePointer && !reduced) {
 }
 
 // open a card: it flies up into a large, flippable profile
-type Member = { name: string; role: string; photo: string | null; linkedin?: string; bio?: string; details?: [string, string][]; interests?: string[]; initials: string };
+type Member = { name: string; role: string; photo: string | null; linkedin?: string; bio?: string; details?: [string, string][]; interests?: string[]; ripple?: boolean; initials: string };
 const team: Member[] = JSON.parse($("#team-data")?.textContent || "[]");
 const profile = $("[data-profile]")!;
 const pCard = $("[data-profile-card]")!;
@@ -565,9 +565,11 @@ const pControls = $(".profile__controls")!;
 const pClose = $(".profile__close")!;
 let current = -1, opener: HTMLElement | null = null, animating = false;
 
+let profileRipple: import("./ripple").Ripple | null = null;
 function fillProfile(i: number) {
   const m = team[i];
   const photo = $("[data-p-photo]", profile)!;
+  profileRipple?.dispose(); profileRipple = null;
   photo.replaceChildren();
   if (m.photo) {
     const img = document.createElement("img"); img.src = m.photo; img.alt = `Portrait of ${m.name}`; img.width = 720; img.height = 900; photo.append(img);
@@ -576,6 +578,16 @@ function fillProfile(i: number) {
     const ini = document.createElement("span"); ini.className = "card__initials"; ini.textContent = m.initials;
     const lab = document.createElement("span"); lab.className = "card__slot-label mono"; lab.textContent = "Portrait · coming soon";
     slot.append(ini, lab); photo.append(slot);
+  }
+  if (m.ripple && m.photo && !reduced) {
+    const hint = document.createElement("span"); hint.className = "ripple-hint mono"; hint.setAttribute("aria-hidden", "true");
+    hint.innerHTML = '≈ <span class="hint-hover">move over me</span><span class="hint-tap">tap me</span>';
+    photo.append(hint);
+    const src = m.photo, want = i;
+    import("./ripple").then(({ createRipple }) => {
+      if (current !== want || profile.hidden || profileRipple) return;
+      try { profileRipple = createRipple(photo, src); } catch (err) { console.warn("Ripple unavailable", err); }
+    });
   }
   const idx = `${String(i + 1).padStart(2, "0")}/${String(team.length).padStart(2, "0")}`;
   $("[data-p-role]", profile)!.textContent = m.role;
@@ -647,6 +659,7 @@ function closeProfile() {
     gsap.set(pCard, { clearProps: "transform,opacity" });
     cards.forEach((c) => c.classList.remove("is-open"));
     profile.hidden = true; animating = false;
+    profileRipple?.dispose(); profileRipple = null;
     lenis?.start(); document.body.style.overflow = "";
     opener?.focus({ preventScroll: true });
   };
@@ -676,7 +689,26 @@ $$("[data-card-open]").forEach((btn) => {
   const i = Number(btn.closest<HTMLElement>("[data-card]")!.dataset.index);
   btn.addEventListener("click", () => openProfile(i, btn));
 });
-pFlip.addEventListener("click", (e) => { if (!(e.target as HTMLElement).closest("a")) toggleFlip(); });
+// webmaster signature ripple on the deck card (created on first hover / tap)
+if (!reduced) $$("[data-ripple]").forEach((el) => {
+  let started = false;
+  const start = () => {
+    if (started) return; started = true;
+    import("./ripple").then(({ createRipple }) => {
+      try { createRipple(el, el.dataset.ripple!); } catch (err) { console.warn("Ripple unavailable", err); }
+    });
+  };
+  el.addEventListener("pointerenter", start);
+  el.addEventListener("pointerdown", start);
+  // warm it up shortly after the team section comes into view, so the first hover already ripples
+  ScrollTrigger.create({ trigger: el, start: "top bottom", once: true, onEnter: () => setTimeout(start, 600) });
+});
+
+pFlip.addEventListener("click", (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest("a") || t.closest(".has-ripple")) return; // the rippling photo is for playing with; use the Flip button
+  toggleFlip();
+});
 pFlipBtn.addEventListener("click", toggleFlip);
 $$("[data-profile-close]", profile).forEach((el) => el.addEventListener("click", closeProfile));
 $("[data-profile-prev]", profile)!.addEventListener("click", () => stepProfile(-1));

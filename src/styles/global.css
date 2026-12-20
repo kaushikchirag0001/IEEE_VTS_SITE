@@ -575,3 +575,19 @@ section { position: relative; }
 .loader__top, .loader__bottom { position: relative; z-index: 2; }
 @media (max-width: 760px) { .loader__caption { top: 62%; padding: 0 20px; } .loader__society { letter-spacing: .2em; } }
 .loader__top { grid-row: 1; } .loader__mark { grid-row: 2; } .loader__bottom { grid-row: 3; align-self: end; }
+
+/* Webmaster signature: water-ripple portrait */
+.ripple-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; }
+.has-ripple > img { opacity: 0; }
+.card__glare { z-index: 2; }
+.ripple-hint {
+  position: absolute; top: 10px; left: 10px; z-index: 3; padding: 5px 9px; border-radius: 999px;
+  background: rgba(255,255,255,.88); color: var(--blue); font-size: 9.5px; letter-spacing: .08em;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 0 0 1px rgba(0,98,155,.18);
+  animation: hintPulse 2.6s ease-in-out infinite;
+}
+.ripple-hint .hint-tap { display: none; }
+@media (hover: none) { .ripple-hint .hint-hover { display: none; } .ripple-hint .hint-tap { display: inline; } }
+@keyframes hintPulse { 0%, 100% { box-shadow: 0 0 0 1px rgba(0,98,155,.18), 0 0 0 0 rgba(24,184,242,.45); } 50% { box-shadow: 0 0 0 1px rgba(0,98,155,.18), 0 0 0 6px rgba(24,184,242,0); } }
+.pface__photo .ripple-hint { top: 14px; left: 14px; font-size: 10.5px; }
+@media (prefers-reduced-motion: reduce) { .ripple-hint { display: none; } }
