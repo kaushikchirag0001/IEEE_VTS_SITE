@@ -9,6 +9,13 @@ const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 const total = String(members.length).padStart(2, "0");
 const data = members.map((m) => ({ ...m, initials: initials(m.name) }));
+
+// Rows by role: advisor on top, then leadership, then the core team. Order within a row follows team.json.
+const tierOf = (role: string) => /advisor|counsel/i.test(role) ? 0 : /chair/i.test(role) ? 1 : 2;
+const tierNames = ["Faculty advisor", "Leadership", "Core team"];
+const tiers = [0, 1, 2]
+  .map((t) => ({ t, name: tierNames[t], items: members.map((m, i) => ({ m, i })).filter(({ m }) => tierOf(m.role) === t) }))
+  .filter((row) => row.items.length);
 ---
 <section class="team" id="team" aria-labelledby="team-title" data-team>
   <div class="team__pin" data-team-pin>
@@ -29,34 +36,41 @@ const data = members.map((m) => ({ ...m, initials: initials(m.name) }));
     </div>
 
     <div class="wrap">
-      <ul class="deck" data-deck role="list">
-        {members.map((m, i) => (
-          <li class="card" data-card data-index={i} style={`z-index:${members.length - i}`}>
-            <div class="card__tilt" data-card-tilt>
-              <button class="card__btn" type="button" data-card-open data-cursor="Open" aria-haspopup="dialog" aria-label={`Open ${m.name}'s card — ${m.role}`}>
-                <span class="card__face card__face--front">
-                  <span class="card__photo" data-ripple={m.ripple && m.photo ? m.photo : undefined}>
-                    {m.ripple && m.photo && <span class="ripple-hint mono" aria-hidden="true">≈ <span class="hint-hover">hover me</span><span class="hint-tap">tap me</span></span>}
-                    {m.photo
-                      ? <img src={m.photo} alt="" width="720" height="900" loading="lazy" decoding="async" />
-                      : (
-                        <span class="card__slot">
-                          <span class="card__initials" aria-hidden="true">{initials(m.name)}</span>
-                          <span class="card__slot-label mono">Portrait · coming soon</span>
+      <div class="tiers" data-tiers>
+        <svg class="tiers__lines" data-tier-lines aria-hidden="true"><path data-tier-path /><g data-tier-pulses></g></svg>
+        {tiers.map((row) => (
+          <div class="tier" data-tier>
+            <span class="tier__label mono" data-tier-label><span class="bars" aria-hidden="true"><i style="height:40%"></i><i style="height:80%"></i><i style="height:100%"></i></span>{row.name}</span>
+            <ul class="tier__row" role="list">
+              {row.items.map(({ m, i }) => (
+                <li class="card" data-card data-index={i}>
+                  <div class="card__tilt" data-card-tilt>
+                    <button class="card__btn" type="button" data-card-open data-cursor="Open" aria-haspopup="dialog" aria-label={`Open ${m.name}'s card — ${m.role}`}>
+                      <span class="card__face card__face--front">
+                        <span class="card__photo" data-ripple={m.ripple && m.photo ? m.photo : undefined}>
+                          {m.photo
+                            ? <img src={m.photo} alt="" width="720" height="900" loading="lazy" decoding="async" />
+                            : (
+                              <span class="card__slot">
+                                <span class="card__initials" aria-hidden="true">{initials(m.name)}</span>
+                                <span class="card__slot-label mono">Portrait · coming soon</span>
+                              </span>
+                            )}
+                          <span class="card__glare" aria-hidden="true"></span>
                         </span>
-                      )}
-                    <span class="card__glare" aria-hidden="true"></span>
-                  </span>
-                  <span class="card__meta">
-                    <span class="card__role mono"><span>{m.role}</span><span>{String(i + 1).padStart(2, "0")}/{total}</span></span>
-                    <span class="card__name">{m.name}</span>
-                  </span>
-                </span>
-              </button>
-            </div>
-          </li>
+                        <span class="card__meta">
+                          <span class="card__role mono"><span>{m.role}</span><span>{String(i + 1).padStart(2, "0")}/{total}</span></span>
+                          <span class="card__name">{m.name}</span>
+                        </span>
+                      </span>
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </div>
   </div>
 

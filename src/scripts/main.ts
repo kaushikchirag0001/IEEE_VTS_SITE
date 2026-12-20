@@ -1,15 +1,13 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { Draggable } from "gsap/Draggable";
-import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import site from "../data/site.json";
 import { startScope } from "./scope";
 import type { HeroScene } from "./hero3d";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 // dev aid: ?timescale=0.2 plays every animation in slow motion
 { const ts = Number(new URLSearchParams(location.search).get("timescale")); if (ts > 0) gsap.globalTimeline.timeScale(ts); }
 
@@ -462,77 +460,96 @@ function initSignalEdges() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Team: the card deck                                                */
+/* Team: rows by role, joined by signal lines                         */
 /* ------------------------------------------------------------------ */
-const cards = $$("[data-card]");
-function layoutFan(deck: HTMLElement) {
-  const n = cards.length;
-  const w = cards[0].offsetWidth;
-  const avail = deck.clientWidth;
-  const spacing = Math.min(w * 1.06, (avail - w) / Math.max(1, n - 1));
-  return cards.map((_, i) => {
-    const k = i - (n - 1) / 2;
-    return { x: k * spacing, y: Math.pow(Math.abs(k), 1.8) * 7, rotation: k * 2.4 };
+// cards[i] is always team member i (team.json order), whatever row it sits in
+const cards = $$("[data-card]").sort((a, b) => Number((a as HTMLElement).dataset.index) - Number((b as HTMLElement).dataset.index));
+const tiersEl = $("[data-tiers]");
+
+function drawTierLines() {
+  if (!tiersEl) return { routes: [] as { x: number; y: number }[][] };
+  const path = $<SVGPathElement>("[data-tier-path]", tiersEl)!;
+  const box = tiersEl.getBoundingClientRect();
+  const rows = $$("[data-tier]", tiersEl).map((t) => {
+    const cs = $$(".card", t).map((c) => c.getBoundingClientRect());
+    return {
+      cx: cs.map((r) => r.left + r.width / 2 - box.left),
+      top: Math.min(...cs.map((r) => r.top)) - box.top,
+      bottom: Math.max(...cs.map((r) => r.bottom)) - box.top,
+      label: $("[data-tier-label]", t)!.getBoundingClientRect(),
+    };
   });
+  let d = "";
+  const routes: { x: number; y: number }[][] = [];
+  for (let k = 0; k < rows.length - 1; k++) {
+    const A = rows[k], B = rows[k + 1];
+    const from = (Math.min(...A.cx) + Math.max(...A.cx)) / 2;
+    const mid = B.label.top - box.top + B.label.height / 2;           // the bus runs through the next row's label
+    const minX = Math.min(...B.cx, from), maxX = Math.max(...B.cx, from);
+    d += `M${from},${A.bottom} V${mid} M${minX},${mid} H${maxX} `;
+    B.cx.forEach((x) => {
+      d += `M${x},${mid} V${B.top} `;
+      routes.push([{ x: from, y: A.bottom }, { x: from, y: mid }, { x, y: mid }, { x, y: B.top }]);
+    });
+  }
+  path.setAttribute("d", d.trim());
+  return { routes };
 }
 
-mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-  const deck = $("[data-deck]")!;
-  const pin = $("[data-team-pin]")!;
-  let fan = layoutFan(deck);
-  const R = (i: number) => ((Math.sin(i * 91.7) * 10000) % 1);
-  gsap.set(cards, {
-    x: (i: number) => R(i) * 18, y: (i: number) => 140 - i * 2, rotation: (i: number) => R(i + 3) * 10,
-    rotationY: -22, transformPerspective: 1400,
-  });
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: pin, start: "top top", end: "+=130%", pin: true, scrub: 0.8, invalidateOnRefresh: true,
-      onRefresh: () => { fan = layoutFan(deck); },
-    },
-  });
-  tl.to(cards, { y: (i: number) => -i * 2, duration: 0.25, ease: "power2.out" })
-    .to(cards, {
-      x: (i: number) => fan[i].x, y: (i: number) => fan[i].y, rotation: (i: number) => fan[i].rotation, rotationY: 0,
-      duration: 1, ease: "power3.inOut",
-      stagger: { each: 0.07, from: "center" },
-    })
-    .to({}, { duration: 0.25 });
-  cards.forEach((c, i) => { (c as HTMLElement).dataset.baseRot = String(2.4 * (i - (cards.length - 1) / 2)); });
-
-  // hover: lift + straighten + nudge neighbours (applied on the inner tilt layer)
-  const tilts = cards.map((c) => $("[data-card-tilt]", c)!);
-  const onEnter = (i: number) => {
-    if (tl.scrollTrigger && tl.scrollTrigger.progress < 0.85) return;
-    cards.forEach((c, j) => {
-      const d = j - i;
-      (c as HTMLElement).style.zIndex = d === 0 ? "60" : String(cards.length - Math.abs(d));
-      if (d !== 0) gsap.to(tilts[j], { x: Math.sign(d) * Math.max(0, 46 - Math.abs(d) * 10), duration: 0.6, ease: "expo.out" });
+function initTeamTiers() {
+  if (!tiersEl) return;
+  const path = $<SVGPathElement>("[data-tier-path]", tiersEl)!;
+  const pulses = $<SVGGElement>("[data-tier-pulses]", tiersEl)!;
+  let pulseTweens: gsap.core.Timeline[] = [];
+  const setup = () => {
+    const { routes } = drawTierLines();
+    pulseTweens.forEach((t) => t.kill()); pulseTweens = [];
+    pulses.replaceChildren();
+    if (reduced || window.innerWidth <= 900) return;
+    // signal pulses travelling from row to row
+    routes.forEach((r, i) => {
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("r", "3"); c.setAttribute("cx", "0"); c.setAttribute("cy", "0"); c.style.opacity = "0";
+      pulses.appendChild(c);
+      const len = r.slice(1).reduce((acc, p, j) => acc + Math.hypot(p.x - r[j].x, p.y - r[j].y), 0) || 1;
+      const tl = gsap.timeline({ repeat: -1, repeatDelay: 1.6 + (i % 3) * 0.7, delay: 1.2 + i * 0.35, paused: true });
+      tl.set(c, { attr: { cx: r[0].x, cy: r[0].y }, opacity: 1 });
+      r.slice(1).forEach((p, j) => {
+        const seg = Math.hypot(p.x - r[j].x, p.y - r[j].y);
+        tl.to(c, { attr: { cx: p.x, cy: p.y }, duration: Math.max(0.05, (seg / len) * 1.6), ease: "none" });
+      });
+      tl.to(c, { opacity: 0, duration: 0.25 });
+      pulseTweens.push(tl);
     });
+    if (linesDrawn) pulseTweens.forEach((t) => t.play());
   };
-  const onLeave = () => {
-    cards.forEach((c, j) => { (c as HTMLElement).style.zIndex = String(cards.length - j); });
-    gsap.to(tilts, { x: 0, duration: 0.7, ease: "expo.out" });
-  };
-  cards.forEach((c, i) => {
-    c.addEventListener("mouseenter", () => onEnter(i));
-    c.addEventListener("mouseleave", onLeave);
+  let linesDrawn = reduced;
+  setup();
+  window.addEventListener("resize", () => { clearTimeout((setup as any)._t); (setup as any)._t = setTimeout(setup, 200); });
+  ScrollTrigger.addEventListener("refresh", setup);
+
+  if (reduced) return;
+  // lines draw themselves in, then the pulses start
+  const L = () => path.getTotalLength() || 1;
+  gsap.set(path, { strokeDasharray: L(), strokeDashoffset: L() });
+  ScrollTrigger.create({
+    trigger: tiersEl, start: "top 70%", once: true,
+    onEnter: () => gsap.to(path, {
+      strokeDashoffset: 0, duration: 2.2, ease: "power2.inOut",
+      onStart: () => gsap.set(path, { strokeDasharray: L() }),
+      onComplete: () => { gsap.set(path, { clearProps: "strokeDasharray,strokeDashoffset" }); linesDrawn = true; pulseTweens.forEach((t) => t.play()); },
+    }),
   });
-  return () => { gsap.set(cards, { clearProps: "all" }); cards.forEach((c, j) => ((c as HTMLElement).style.zIndex = String(cards.length - j))); };
-});
-
-// reduced motion on desktop: lay the fan out statically
-mm.add("(min-width: 901px) and (prefers-reduced-motion: reduce)", () => {
-  const deck = $("[data-deck]")!;
-  const place = () => { const fan = layoutFan(deck); gsap.set(cards, { x: (i: number) => fan[i].x, y: (i: number) => fan[i].y, rotation: (i: number) => fan[i].rotation }); };
-  place(); window.addEventListener("resize", place);
-  return () => { window.removeEventListener("resize", place); gsap.set(cards, { clearProps: "all" }); };
-});
-
-// mobile entrance
-mm.add("(max-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
-  gsap.from(cards, { x: 90, opacity: 0, rotation: 4, duration: 1.1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: "[data-deck]", start: "top 85%", once: true } });
-});
+  // each row rises into place, cards tilting up like they're being dealt onto the table
+  $$("[data-tier]", tiersEl).forEach((tier, k) => {
+    const row = $$(".card", tier);
+    const label = $("[data-tier-label]", tier);
+    gsap.set(row, { transformPerspective: 900, transformOrigin: "50% 100%" });
+    gsap.timeline({ scrollTrigger: { trigger: tier, start: "top 85%", once: true }, delay: k === 0 ? 0 : 0.1 })
+      .from(label, { y: 14, opacity: 0, duration: 0.7, ease: "expo.out" })
+      .from(row, { y: 80, rotationX: -32, opacity: 0, duration: 1.1, ease: "expo.out", stagger: { each: 0.09, from: "center" } }, 0.1);
+  });
+}
 
 // tilt + glare (fine pointer only)
 if (finePointer && !reduced) {
@@ -580,9 +597,6 @@ function fillProfile(i: number) {
     slot.append(ini, lab); photo.append(slot);
   }
   if (m.ripple && m.photo) {
-    const hint = document.createElement("span"); hint.className = "ripple-hint mono"; hint.setAttribute("aria-hidden", "true");
-    hint.innerHTML = '≈ <span class="hint-hover">move over me</span><span class="hint-tap">tap me</span>';
-    photo.append(hint);
     const src = m.photo, want = i;
     import("./ripple").then(({ createRipple }) => {
       if (current !== want || profile.hidden || profileRipple) return;
@@ -754,25 +768,74 @@ function initFaq() {
 /* Gallery: drag with inertia + inner parallax                        */
 /* ------------------------------------------------------------------ */
 function initGallery() {
-  const rail = $("[data-gallery]");
-  if (!rail) return;
-  if (reduced) { (rail.parentElement as HTMLElement).style.overflowX = "auto"; return; }
-  const imgs = $$<HTMLImageElement>("[data-parallax]", rail);
-  const bounds = () => ({ minX: Math.min(0, -(rail.scrollWidth - document.documentElement.clientWidth)), maxX: 0 });
-  const parallax = function (this: Draggable) {
-    const x = this.x as number; const b = bounds();
-    const p = b.minX === 0 ? 0 : x / b.minX;
-    imgs.forEach((img, i) => gsap.set(img, { xPercent: -8 + (p - i / imgs.length) * 10 }));
+  const bento = $("[data-bento]");
+  if (!bento) return;
+  const tiles = $$("[data-tile]", bento);
+  if (!reduced) {
+    // tiles open with a wipe, photos settle from a slight zoom
+    gsap.set(tiles, { clipPath: "inset(100% 0% 0% 0% round 24px)" });
+    ScrollTrigger.create({
+      trigger: bento, start: "top 80%", once: true,
+      onEnter: () => {
+        gsap.to(tiles, { clipPath: "inset(0% 0% 0% 0% round 24px)", duration: 1.2, ease: "expo.inOut", stagger: 0.1,
+          onComplete() { gsap.set(this.targets(), { clearProps: "clipPath" }); } });
+        gsap.from($$(".tile--img img", bento), { scale: 1.25, duration: 1.8, ease: "expo.out", stagger: 0.1 });
+      },
+    });
+    // gentle parallax inside each photo
+    $$(".tile--img img", bento).forEach((img) => {
+      gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: img.parentElement!, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+  }
+
+  // lightbox
+  type Shot = { src: string; alt: string; kicker: string; caption: string };
+  const shots: Shot[] = JSON.parse($("#gallery-data")?.textContent || "[]");
+  const lb = $("[data-lightbox]")!;
+  const img = $<HTMLImageElement>("[data-lb-img]", lb)!;
+  const bg = $(".lightbox__bg", lb)!;
+  const chrome = $$(".lightbox__nav, .lightbox__close, .lightbox__fig figcaption", lb);
+  let at = 0, opener: HTMLElement | null = null, busy = false;
+  const fill = (i: number) => {
+    at = (i + shots.length) % shots.length;
+    img.src = shots[at].src; img.alt = shots[at].alt;
+    $("[data-lb-cap]", lb)!.textContent = shots[at].caption;
+    $("[data-lb-count]", lb)!.textContent = `${String(at + 1).padStart(2, "0")} / ${String(shots.length).padStart(2, "0")} · ${shots[at].kicker}`;
   };
-  const [d] = Draggable.create(rail, {
-    type: "x", bounds: bounds(), inertia: true, edgeResistance: 0.85, allowNativeTouchScrolling: true,
-    onDrag: parallax, onThrowUpdate: parallax,
-  });
-  window.addEventListener("resize", () => d.applyBounds(bounds()));
-  // gentle drift as the section enters, so it's clear the rail moves
-  ScrollTrigger.create({
-    trigger: rail, start: "top 85%", once: true,
-    onEnter: () => gsap.from(rail, { x: 160, duration: 1.6, ease: "expo.out", onUpdate: () => d.update() }),
+  const d = reduced ? 0 : 1;
+  const open = async (i: number, from: HTMLElement) => {
+    if (busy) return; busy = true; opener = from;
+    fill(i); lb.hidden = false; lenis?.stop(); document.body.style.overflow = "hidden";
+    try { await img.decode(); } catch {}
+    const a = from.getBoundingClientRect(), b = img.getBoundingClientRect();
+    gsap.timeline({ onComplete: () => { busy = false; $(".lightbox__close", lb)?.focus({ preventScroll: true }); } })
+      .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5 * d }, 0)
+      .fromTo(img, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.max(a.width / b.width, a.height / b.height), opacity: 0.4 },
+        { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.9 * d, ease: "expo.inOut" }, 0)
+      .fromTo(chrome, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 * d, stagger: 0.05, ease: "expo.out" }, 0.5 * d);
+  };
+  const close = () => {
+    if (busy || lb.hidden) return; busy = true;
+    gsap.timeline({ onComplete: () => { lb.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
+      .to(chrome, { opacity: 0, duration: 0.2 * d }, 0)
+      .to(img, { scale: 0.92, opacity: 0, duration: 0.45 * d, ease: "power2.in" }, 0)
+      .to(bg, { opacity: 0, duration: 0.45 * d }, 0.1 * d);
+  };
+  const step = (dir: 1 | -1) => {
+    if (busy) return; busy = true;
+    gsap.timeline({ onComplete: () => { busy = false; } })
+      .to(img, { x: -dir * 80, opacity: 0, duration: 0.28 * d, ease: "power2.in" })
+      .add(() => { fill(at + dir); })
+      .fromTo(img, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * d, ease: "expo.out" });
+  };
+  $$<HTMLElement>("[data-lb]", bento).forEach((t) => t.addEventListener("click", () => open(Number(t.dataset.lb), t)));
+  $$("[data-lb-close]", lb).forEach((el) => el.addEventListener("click", close));
+  $("[data-lb-prev]", lb)!.addEventListener("click", () => step(-1));
+  $("[data-lb-next]", lb)!.addEventListener("click", () => step(1));
+  lb.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
   });
 }
 
@@ -822,6 +885,7 @@ initFocusIcons();
 initSignalEdges();
 initFaq();
 initGallery();
+initTeamTiers();
 initMagnets();
 initCursor();
 const scope = $<HTMLCanvasElement>("[data-scope]");

@@ -1,5 +1,13 @@
 ---
 import content from "../data/content.json";
+type Shot = { src: string; alt: string; kicker: string; caption: string };
+const shots = content.gallery as Shot[];
+// Layout: 1st photo = big square, 2nd = wide, last = cinematic strip; any extra photos become regular tiles.
+const [first, second, ...rest] = shots;
+const last = rest.length ? rest[rest.length - 1] : undefined;
+const middle = rest.slice(0, -1);
+const n = (i: number) => String(i + 1).padStart(2, "0");
+const idx = (s: Shot) => shots.indexOf(s);
 ---
 <section class="gallery section-pad" id="gallery" aria-labelledby="gallery-title">
   <div class="wrap">
@@ -8,20 +16,60 @@ import content from "../data/content.json";
         <span class="mono eyebrow" data-reveal>06 — Gallery</span>
         <h2 class="h2" id="gallery-title" data-split style="margin-top:24px">A glimpse of<br /><span class="serif">what's possible.</span></h2>
       </div>
-      <p class="lede" data-reveal>Drag to explore. Photos from chapter events will join these as the year unfolds.</p>
+      <p class="lede" data-reveal>The ideas we explore, in pictures. Click any photo to see it full-size.</p>
     </div>
-  </div>
-  <div class="gallery__overflow">
-    <div class="gallery__rail" data-gallery data-cursor="Drag">
-      {content.gallery.map((g, i) => (
-        <figure class="shot">
-          <div class="shot__img"><img src={g.src} alt={g.alt} loading="lazy" decoding="async" data-parallax /></div>
-          <figcaption>
-            <strong>{g.caption}</strong>
-            <span class="mono">{String(i + 1).padStart(2, "0")} · {g.kicker}</span>
-          </figcaption>
-        </figure>
+
+    <div class="bento" data-bento>
+      {first && (
+        <button type="button" class="tile tile--a tile--img" data-tile data-lb={idx(first)} data-cursor="View" aria-label={`View photo: ${first.caption}`}>
+          <img src={first.src} alt={first.alt} loading="lazy" decoding="async" />
+          <span class="tile__zoom" aria-hidden="true">↗</span>
+          <span class="tile__cap"><strong>{first.caption}</strong><span class="mono">{n(idx(first))} · {first.kicker}</span></span>
+        </button>
+      )}
+      {second && (
+        <button type="button" class="tile tile--b tile--img" data-tile data-lb={idx(second)} data-cursor="View" aria-label={`View photo: ${second.caption}`}>
+          <img src={second.src} alt={second.alt} loading="lazy" decoding="async" />
+          <span class="tile__zoom" aria-hidden="true">↗</span>
+          <span class="tile__cap"><strong>{second.caption}</strong><span class="mono">{n(idx(second))} · {second.kicker}</span></span>
+        </button>
+      )}
+      <div class="tile tile--c tile--text" data-tile>
+        <span class="mono">People · Technology · Mobility</span>
+        <p>Build. Learn.<br /><span class="serif">Connect.</span></p>
+        <span class="bars is-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="tile tile--d tile--logo" data-tile>
+        <img src="/images/brand/vts-logo.webp" width="600" height="362" alt="IEEE VTS — Connecting the Mobile World" loading="lazy" />
+        <span class="mono">IEEE VTS · KL University</span>
+      </div>
+      {middle.map((s) => (
+        <button type="button" class="tile tile--img" data-tile data-lb={idx(s)} data-cursor="View" aria-label={`View photo: ${s.caption}`}>
+          <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
+          <span class="tile__zoom" aria-hidden="true">↗</span>
+          <span class="tile__cap"><strong>{s.caption}</strong><span class="mono">{n(idx(s))} · {s.kicker}</span></span>
+        </button>
       ))}
+      {last && (
+        <button type="button" class="tile tile--e tile--img" data-tile data-lb={idx(last)} data-cursor="View" aria-label={`View photo: ${last.caption}`}>
+          <img src={last.src} alt={last.alt} loading="lazy" decoding="async" />
+          <span class="tile__zoom" aria-hidden="true">↗</span>
+          <span class="tile__cap"><strong>{last.caption}</strong><span class="mono">{n(idx(last))} · {last.kicker}</span></span>
+        </button>
+      )}
     </div>
   </div>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="lightbox__bg" data-lb-close></div>
+    <figure class="lightbox__fig">
+      <img data-lb-img alt="" />
+      <figcaption><strong data-lb-cap></strong><span class="mono" data-lb-count></span></figcaption>
+    </figure>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-lb-prev aria-label="Previous photo">←</button>
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-lb-next aria-label="Next photo">→</button>
+    <button type="button" class="lightbox__close mono" data-lb-close aria-label="Close photo viewer">Close ✕</button>
+  </div>
+
+  <script type="application/json" id="gallery-data" set:html={JSON.stringify(shots).replace(/</g, "\\u003c")}></script>
 </section>
