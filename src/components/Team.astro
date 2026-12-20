@@ -2,7 +2,7 @@
 import team from "../data/team.json";
 type Member = {
   name: string; role: string; photo: string | null; linkedin?: string; bio?: string;
-  details?: [string, string][]; interests?: string[]; ripple?: boolean;
+  details?: [string, string][]; interests?: string[]; ripple?: boolean; portfolio?: string;
 };
 const members = team as Member[];
 const initials = (name: string) =>
@@ -86,7 +86,8 @@ const data = members.map((m) => ({ ...m, initials: initials(m.name) }));
               <div class="tags" data-p-tags></div>
             </div>
             <div class="pface__foot">
-              <a class="card__li" data-p-li href="#" target="_blank" rel="noopener noreferrer"><b>in</b> View LinkedIn</a>
+              <a class="card__li" data-p-li href="#" target="_blank" rel="noopener noreferrer"><b>in</b> LinkedIn</a>
+              <a class="card__li card__li--pf" data-p-pf href="#" target="_blank" rel="noopener noreferrer" hidden><b>↗</b> Portfolio</a>
             </div>
           </div>
         </div>

@@ -554,7 +554,7 @@ if (finePointer && !reduced) {
 }
 
 // open a card: it flies up into a large, flippable profile
-type Member = { name: string; role: string; photo: string | null; linkedin?: string; bio?: string; details?: [string, string][]; interests?: string[]; ripple?: boolean; initials: string };
+type Member = { name: string; role: string; photo: string | null; linkedin?: string; bio?: string; details?: [string, string][]; interests?: string[]; ripple?: boolean; portfolio?: string; initials: string };
 const team: Member[] = JSON.parse($("#team-data")?.textContent || "[]");
 const profile = $("[data-profile]")!;
 const pCard = $("[data-profile-card]")!;
@@ -608,6 +608,8 @@ function fillProfile(i: number) {
   (m.interests || []).forEach((t) => { const s = document.createElement("span"); s.className = "tag mono"; s.textContent = t; tags.append(s); });
   const li = $<HTMLAnchorElement>("[data-p-li]", profile)!;
   li.hidden = !m.linkedin; if (m.linkedin) li.href = m.linkedin;
+  const pf = $<HTMLAnchorElement>("[data-p-pf]", profile)!;
+  pf.hidden = !m.portfolio; if (m.portfolio) pf.href = m.portfolio;
   setFlipped(false, true);
 }
 function setFlipped(on: boolean, instant = false) {
@@ -616,7 +618,7 @@ function setFlipped(on: boolean, instant = false) {
   pFlipBtn.setAttribute("aria-pressed", String(on));
   $("[data-pface-back]", profile)!.setAttribute("aria-hidden", String(!on));
   $("[data-pface-front]", profile)!.setAttribute("aria-hidden", String(on));
-  $<HTMLAnchorElement>("[data-p-li]", profile)!.tabIndex = on ? 0 : -1;
+  $$<HTMLAnchorElement>("[data-p-li], [data-p-pf]", profile).forEach((a) => (a.tabIndex = on ? 0 : -1));
 }
 const toggleFlip = () => setFlipped(!pCard.classList.contains("is-flipped"));
 
