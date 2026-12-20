@@ -2,7 +2,7 @@
 import team from "../data/team.json";
 type Member = {
   name: string; role: string; photo: string | null; linkedin?: string; bio?: string;
-  details?: [string, string][]; interests?: string[]; ripple?: boolean; portfolio?: string;
+  details?: [string, string][]; interests?: string[]; ripple?: boolean; portfolio?: string; email?: string; phone?: string;
 };
 const members = team as Member[];
 const initials = (name: string) =>
@@ -102,6 +102,8 @@ const tiers = [0, 1, 2]
             <div class="pface__foot">
               <a class="card__li" data-p-li href="#" target="_blank" rel="noopener noreferrer"><b>in</b> LinkedIn</a>
               <a class="card__li card__li--pf" data-p-pf href="#" target="_blank" rel="noopener noreferrer" hidden><b>↗</b> Portfolio</a>
+              <a class="card__li card__li--contact" data-p-mail href="#" hidden aria-label="Send an email"><b aria-hidden="true">✉</b> Email</a>
+              <a class="card__li card__li--contact" data-p-tel href="#" hidden><b aria-hidden="true">☎</b> <span data-p-tel-num></span></a>
             </div>
           </div>
         </div>

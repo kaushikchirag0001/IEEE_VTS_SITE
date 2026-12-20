@@ -44,12 +44,22 @@
       [
         "Year",
         "4th year"
+      ],
+      [
+        "Batch",
+        "Y23"
+      ],
+      [
+        "IEEE no.",
+        "101863599"
       ]
     ],
-    "portfolio": "https://psvramana40248.vercel.app/"
+    "portfolio": "https://psvramana40248.vercel.app/",
+    "email": "psvr120205@gmail.com",
+    "phone": "+919182709036"
   },
   {
-    "name": "Sudha Patro",
+    "name": "P. Sudha Rani Patro",
     "role": "Vice Chair",
     "photo": "/images/team/sudha-patro.webp",
     "linkedin": "https://www.linkedin.com/in/sudha-patro-0bb458315",
@@ -63,11 +73,21 @@
       [
         "Year",
         "4th year"
+      ],
+      [
+        "Batch",
+        "Y23"
+      ],
+      [
+        "IEEE no.",
+        "102189278"
       ]
-    ]
+    ],
+    "email": "sudha637172@gmail.com",
+    "phone": "+916371721884"
   },
   {
-    "name": "Bala Yaswanth",
+    "name": "Chinthakrinda Bala Yaswanth",
     "role": "Vice Chair",
     "photo": "/images/team/bala-yaswanth.webp",
     "linkedin": "https://www.linkedin.com/in/45-bala-yaswanth",
@@ -81,11 +101,21 @@
       [
         "Year",
         "4th year"
+      ],
+      [
+        "Batch",
+        "Y23"
+      ],
+      [
+        "IEEE no.",
+        "102219407"
       ]
-    ]
+    ],
+    "email": "balayaswanth0001@gmail.com",
+    "phone": "+918885500296"
   },
   {
-    "name": "Gnana Deepika Kuthani",
+    "name": "Kuthani Gnana Deepika",
     "role": "Secretary",
     "photo": "/images/team/gnana-deepika-kuthani.webp",
     "linkedin": "https://www.linkedin.com/in/gnana-deepika-kuthani-5466b2354",
@@ -99,11 +129,21 @@
       [
         "Year",
         "4th year"
+      ],
+      [
+        "Batch",
+        "Y23"
+      ],
+      [
+        "IEEE no.",
+        "102189327"
       ]
-    ]
+    ],
+    "email": "deepikakuthani2006@gmail.com",
+    "phone": "+919398995549"
   },
   {
-    "name": "Vamsi Surya Nulu",
+    "name": "Nulu Vamsi Surya Naga Bhadra",
     "role": "Treasurer",
     "photo": "/images/team/vamsi-surya-nulu.webp",
     "linkedin": "https://www.linkedin.com/in/vamsi-surya-nulu-317b99334",
@@ -117,8 +157,18 @@
       [
         "Year",
         "4th year"
+      ],
+      [
+        "Batch",
+        "Y23"
+      ],
+      [
+        "IEEE no.",
+        "102191287"
       ]
-    ]
+    ],
+    "email": "vamsinulu09@gmail.com",
+    "phone": "+919110340171"
   },
   {
     "name": "Chirag Sharma",
@@ -139,13 +189,23 @@
       [
         "Year",
         "3rd year"
+      ],
+      [
+        "Batch",
+        "Y24"
+      ],
+      [
+        "IEEE no.",
+        "101879724"
       ]
     ],
     "ripple": true,
-    "portfolio": "https://my-portfolio-peach-phi-rs1ydvzcfj.vercel.app/"
+    "portfolio": "https://my-portfolio-peach-phi-rs1ydvzcfj.vercel.app/",
+    "email": "kaushikchirag232@gmail.com",
+    "phone": "+918445521526"
   },
   {
-    "name": "Roshan Kumar",
+    "name": "Roshan Kumar Chaudhary",
     "role": "Student Member",
     "photo": "/images/team/roshan-kumar.webp",
     "linkedin": "",
@@ -158,8 +218,18 @@
       [
         "Year",
         "3rd year"
+      ],
+      [
+        "Batch",
+        "Y24"
+      ],
+      [
+        "IEEE no.",
+        "101879721"
       ]
     ],
-    "interests": []
+    "interests": [],
+    "email": "roshan12345chy@gmail.com",
+    "phone": "+918002965474"
   }
 ]
