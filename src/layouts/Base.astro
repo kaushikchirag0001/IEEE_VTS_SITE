@@ -30,8 +30,9 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
         var d = document.documentElement;
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (!reduce) d.classList.add("js-motion");
-        // The intro plays on every visit (skippable). Add ?intro=0 to skip it while developing.
-        if (!reduce && !/[?&]intro=0/.test(location.search)) d.classList.add("show-intro");
+        // The intro plays on every visit (skippable); with Reduce motion on it plays a calm, fade-only version. Add ?intro=0 to skip it while developing.
+        if (!/[?&]intro=0/.test(location.search)) d.classList.add("show-intro");
+        if (reduce) d.classList.add("calm");
       })();
     </script>
   </head>

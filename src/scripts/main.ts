@@ -152,7 +152,7 @@ function runIntro(): Promise<void> {
     const counter = { v: 0 };
     const setCount = () => { countEl.firstChild!.textContent = String(Math.round(counter.v)).padStart(2, "0"); };
 
-    const spec = gsap.to(spectrum, {
+    const spec = reduced ? gsap.set(spectrum, { scaleY: 0.25, opacity: 0.18 }) as unknown as gsap.core.Tween : gsap.to(spectrum, {
       scaleY: () => 0.1 + Math.random() * 0.9, opacity: 0.2, duration: 0.35, ease: "sine.inOut",
       stagger: { each: 0.015, from: "random", repeat: -1, yoyo: true, repeatRefresh: true },
     });
@@ -175,13 +175,14 @@ function runIntro(): Promise<void> {
       });
       exit.to([".loader__top", ".loader__bottom", "[data-intro-caption]"], { opacity: 0, duration: 0.35 }, 0)
         .to(spectrum, { scaleY: 0, duration: 0.5, ease: "expo.in", stagger: { each: 0.004, from: "center" } }, 0);
-      if (fromRect && moving) {
+      if (fromRect && moving && !reduced) {
         const a = fromRect();
         const s = Math.max(0.04, b.width / a.width);
         // map the letters' on-screen box onto the header logo
         exit.to(moving, { x: b.left - a.left * s, y: b.top + (b.height - a.height * s) / 2 - a.top * s, scale: s, duration: 0.85, ease: "expo.inOut" }, 0.05)
           .to(moving, { opacity: 0, duration: 0.2 }, 0.75);
       }
+      if (reduced && moving) exit.to(moving, { opacity: 0, duration: 0.5 }, 0.1);
       exit.to(loader, { backgroundColor: "rgba(255,255,255,0)", duration: 0.5, ease: "power2.out" }, 0.35)
         .to(loader, { "--grid-o": 0, opacity: 0, duration: 0.45 }, 0.45)
         .fromTo(brandLogo, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2)" }, 0.75);
@@ -207,6 +208,23 @@ function runIntro(): Promise<void> {
       const I = intro;
       cleanup = () => I.dispose();
       const letters = [...I.ieee, ...I.vts];
+      if (reduced) {
+        // Reduce motion: nothing flies or spins — the letters simply fade in, one by one.
+        letters.forEach((m) => {
+          const mat = m.material as any; mat.transparent = true; mat.opacity = 0;
+        });
+        I.group.rotation.set(0.04, 0.1, 0);
+        await whenOnScreen();
+        if (done) return;
+        creep.kill();
+        tl = gsap.timeline({ onComplete: () => finish(() => I.screenRect(), canvas) });
+        tl.to(counter, { v: 100, duration: 3.6, ease: "none", onUpdate: setCount }, 0);
+        letters.forEach((m, i) => tl!.to(m.material as any, { opacity: 1, duration: 0.5, ease: "none" }, 0.2 + i * 0.3));
+        tl.to(chars, { opacity: 1, duration: 0.6, ease: "none" }, 2.4)
+          .to(tagline, { opacity: 1, duration: 0.6, ease: "none" }, 2.9)
+          .to({}, { duration: 0.6 });
+        return;
+      }
       letters.forEach((m, i) => {
         const h = m.userData.home;
         m.position.set(h.x + (Math.random() - 0.5) * 6, h.y + (Math.random() - 0.5) * 5, h.z + 22 + Math.random() * 6);
