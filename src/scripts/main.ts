@@ -768,25 +768,98 @@ function initFaq() {
 /* Gallery: drag with inertia + inner parallax                        */
 /* ------------------------------------------------------------------ */
 function initGallery() {
-  const bento = $("[data-bento]");
-  if (!bento) return;
-  const tiles = $$("[data-tile]", bento);
-  if (!reduced) {
-    // tiles open with a wipe, photos settle from a slight zoom
-    gsap.set(tiles, { clipPath: "inset(100% 0% 0% 0% round 24px)" });
-    ScrollTrigger.create({
-      trigger: bento, start: "top 80%", once: true,
-      onEnter: () => {
-        gsap.to(tiles, { clipPath: "inset(0% 0% 0% 0% round 24px)", duration: 1.2, ease: "expo.inOut", stagger: 0.1,
-          onComplete() { gsap.set(this.targets(), { clearProps: "clipPath" }); } });
-        gsap.from($$(".tile--img img", bento), { scale: 1.25, duration: 1.8, ease: "expo.out", stagger: 0.1 });
-      },
+  const sec = $("[data-hgal]");
+  if (!sec) return;
+  const pin = $("[data-hgal-pin]", sec)!;
+  const viewport = $("[data-hgal-viewport]", sec)!;
+  const track = $("[data-hgal-track]", sec)!;
+  const items = $$("[data-hgal-item]", sec);
+  const countEl = $("[data-hgal-count]", sec)!;
+  const bar = $("[data-hgal-progress]", sec)!;
+  const pad = (i: number) => String(i + 1).padStart(2, "0");
+  // which photo sits closest to the middle of the screen
+  const syncCount = () => {
+    const mid = window.innerWidth / 2;
+    let best = 0, bestD = Infinity;
+    items.forEach((it, i) => { const r = it.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bestD) { bestD = d; best = i; } });
+    const t = pad(best);
+    if (countEl.textContent !== t) {
+      countEl.textContent = t;
+      if (!reduced) gsap.fromTo(countEl, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "expo.out" });
+    }
+  };
+
+  // big screens with motion: the section pins and scrolling down slides the photos sideways
+  mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
+    const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const tween = gsap.to(track, {
+      x: () => -dist(), ease: "none",
+      onUpdate() { gsap.set(bar, { scaleX: this.progress() }); syncCount(); },
+      scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
     });
-    // gentle parallax inside each photo
-    $$(".tile--img img", bento).forEach((img) => {
-      gsap.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: img.parentElement!, start: "top bottom", end: "bottom top", scrub: true } });
+
+    // title lines rise in as the section arrives
+    gsap.from($$("[data-hgal-title] > span", sec), {
+      yPercent: 70, opacity: 0, rotationX: -40, transformPerspective: 800, transformOrigin: "50% 100%",
+      duration: 1.2, ease: "expo.out", stagger: 0.09,
+      scrollTrigger: { trigger: sec, start: "top 70%", once: true },
     });
-  }
+
+    items.forEach((it) => {
+      const frame = $(".hgal__frame", it)!;
+      const img = $("[data-hgal-img]", it)!;
+      const num = $(".hgal__num", it)!;
+      const cap = $(".hgal__cap", it)!;
+      // each photo opens with a wipe and settles from a slight zoom as it slides in
+      gsap.fromTo(frame, { clipPath: "inset(0% 0% 0% 100% round 28px)" }, {
+        clipPath: "inset(0% 0% 0% 0% round 28px)", ease: "power2.out",
+        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 100%", end: "left 55%", scrub: true },
+      });
+      gsap.fromTo(img, { scale: 1.3 }, {
+        scale: 1, ease: "power2.out",
+        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 100%", end: "left 40%", scrub: true },
+      });
+      // parallax: the photo drifts inside its frame, the number drifts the other way
+      gsap.fromTo(img, { xPercent: 7 }, {
+        xPercent: -7, ease: "none",
+        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left right", end: "right left", scrub: true },
+      });
+      gsap.fromTo(num, { x: 120 }, {
+        x: -60, ease: "none",
+        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left right", end: "right left", scrub: true },
+      });
+      gsap.from(cap, {
+        y: 30, opacity: 0, duration: 0.9, ease: "expo.out",
+        scrollTrigger: { containerAnimation: tween, trigger: it, start: "left 70%", toggleActions: "play none none reverse" },
+      });
+    });
+
+    // fast scrolling leans the photos slightly, then they spring back
+    const skewTo = gsap.quickTo(items.map((it) => $(".hgal__frame", it)!), "skewX", { duration: 0.6, ease: "power3.out" });
+    const st = tween.scrollTrigger!;
+    const onTick = () => { skewTo(gsap.utils.clamp(-5, 5, st.getVelocity() / -320)); };
+    gsap.ticker.add(onTick);
+
+    return () => { gsap.ticker.remove(onTick); gsap.set([track, bar, ...items.map((it) => $(".hgal__frame", it)!)], { clearProps: "all" }); };
+  });
+
+  // phones and reduced motion: native swipe, the counter and bar follow along
+  mm.add("(max-width: 900px), (prefers-reduced-motion: reduce)", () => {
+    const onScroll = () => {
+      const max = viewport.scrollWidth - viewport.clientWidth;
+      gsap.set(bar, { scaleX: max > 0 ? viewport.scrollLeft / max : 0 });
+      syncCount();
+    };
+    viewport.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    if (!reduced) {
+      gsap.from(items.map((it) => $(".hgal__frame", it)!), {
+        clipPath: "inset(0% 0% 0% 100% round 28px)", duration: 1.2, ease: "expo.inOut", stagger: 0.12,
+        scrollTrigger: { trigger: sec, start: "top 70%", once: true },
+      });
+    }
+    return () => viewport.removeEventListener("scroll", onScroll);
+  });
 
   // lightbox
   type Shot = { src: string; alt: string; kicker: string; caption: string };
@@ -828,7 +901,7 @@ function initGallery() {
       .add(() => { fill(at + dir); })
       .fromTo(img, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * d, ease: "expo.out" });
   };
-  $$<HTMLElement>("[data-lb]", bento).forEach((t) => t.addEventListener("click", () => open(Number(t.dataset.lb), t)));
+  $$<HTMLElement>("[data-lb]", sec).forEach((t) => t.addEventListener("click", () => open(Number(t.dataset.lb), t)));
   $$("[data-lb-close]", lb).forEach((el) => el.addEventListener("click", close));
   $("[data-lb-prev]", lb)!.addEventListener("click", () => step(-1));
   $("[data-lb-next]", lb)!.addEventListener("click", () => step(1));

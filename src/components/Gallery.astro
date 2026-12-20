@@ -2,61 +2,49 @@
 import content from "../data/content.json";
 type Shot = { src: string; alt: string; kicker: string; caption: string };
 const shots = content.gallery as Shot[];
-// Layout: 1st photo = big square, 2nd = wide, last = cinematic strip; any extra photos become regular tiles.
-const [first, second, ...rest] = shots;
-const last = rest.length ? rest[rest.length - 1] : undefined;
-const middle = rest.slice(0, -1);
 const n = (i: number) => String(i + 1).padStart(2, "0");
-const idx = (s: Shot) => shots.indexOf(s);
+const total = n(shots.length - 1);
 ---
-<section class="gallery section-pad" id="gallery" aria-labelledby="gallery-title">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <span class="mono eyebrow" data-reveal>06 — Gallery</span>
-        <h2 class="h2" id="gallery-title" data-split style="margin-top:24px">A glimpse of<br /><span class="serif">what's possible.</span></h2>
-      </div>
-      <p class="lede" data-reveal>The ideas we explore, in pictures. Click any photo to see it full-size.</p>
+<section class="gallery hgal" id="gallery" aria-labelledby="gallery-title" data-hgal>
+  <div class="hgal__pin" data-hgal-pin>
+    <div class="hgal__bar wrap">
+      <span class="mono eyebrow">06 — Gallery</span>
+      <span class="hgal__count mono" aria-hidden="true"><b data-hgal-count>01</b> / {total}</span>
+      <span class="hgal__progress" aria-hidden="true"><i data-hgal-progress></i></span>
     </div>
 
-    <div class="bento" data-bento>
-      {first && (
-        <button type="button" class="tile tile--a tile--img" data-tile data-lb={idx(first)} data-cursor="View" aria-label={`View photo: ${first.caption}`}>
-          <img src={first.src} alt={first.alt} loading="lazy" decoding="async" />
-          <span class="tile__zoom" aria-hidden="true">↗</span>
-          <span class="tile__cap"><strong>{first.caption}</strong><span class="mono">{n(idx(first))} · {first.kicker}</span></span>
-        </button>
-      )}
-      {second && (
-        <button type="button" class="tile tile--b tile--img" data-tile data-lb={idx(second)} data-cursor="View" aria-label={`View photo: ${second.caption}`}>
-          <img src={second.src} alt={second.alt} loading="lazy" decoding="async" />
-          <span class="tile__zoom" aria-hidden="true">↗</span>
-          <span class="tile__cap"><strong>{second.caption}</strong><span class="mono">{n(idx(second))} · {second.kicker}</span></span>
-        </button>
-      )}
-      <div class="tile tile--c tile--text" data-tile>
-        <span class="mono">People · Technology · Mobility</span>
-        <p>Build. Learn.<br /><span class="serif">Connect.</span></p>
-        <span class="bars is-live" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-      </div>
-      <div class="tile tile--d tile--logo" data-tile>
-        <img src="/images/brand/vts-logo.webp" width="600" height="362" alt="IEEE VTS — Connecting the Mobile World" loading="lazy" />
-        <span class="mono">IEEE VTS · KL University</span>
-      </div>
-      {middle.map((s) => (
-        <button type="button" class="tile tile--img" data-tile data-lb={idx(s)} data-cursor="View" aria-label={`View photo: ${s.caption}`}>
-          <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-          <span class="tile__zoom" aria-hidden="true">↗</span>
-          <span class="tile__cap"><strong>{s.caption}</strong><span class="mono">{n(idx(s))} · {s.kicker}</span></span>
-        </button>
-      ))}
-      {last && (
-        <button type="button" class="tile tile--e tile--img" data-tile data-lb={idx(last)} data-cursor="View" aria-label={`View photo: ${last.caption}`}>
-          <img src={last.src} alt={last.alt} loading="lazy" decoding="async" />
-          <span class="tile__zoom" aria-hidden="true">↗</span>
-          <span class="tile__cap"><strong>{last.caption}</strong><span class="mono">{n(idx(last))} · {last.kicker}</span></span>
-        </button>
-      )}
+    <div class="hgal__viewport" data-hgal-viewport>
+      <ul class="hgal__track" data-hgal-track role="list">
+        <li class="hgal__intro" data-hgal-panel>
+          <h2 class="hgal__title" id="gallery-title" data-hgal-title>
+            <span>A glimpse</span>
+            <span>of <em class="serif">what's</em></span>
+            <span><em class="serif">possible.</em></span>
+          </h2>
+          <p class="lede">The ideas we explore, in pictures. Click any photo to see it full-size.</p>
+          <span class="hgal__hint mono" aria-hidden="true"><span class="bars is-live"><i></i><i></i><i></i><i></i><i></i></span>Scroll to explore <b>→</b></span>
+        </li>
+
+        {shots.map((s, i) => (
+          <li class:list={["hgal__item", `hgal__item--${i % 3}`]} data-hgal-panel data-hgal-item>
+            <span class="hgal__num" aria-hidden="true">{n(i)}</span>
+            <button type="button" class="hgal__frame" data-lb={i} data-cursor="View" aria-label={`View photo: ${s.caption}`}>
+              <img src={s.src} alt={s.alt} loading="lazy" decoding="async" data-hgal-img />
+              <span class="tile__zoom" aria-hidden="true">↗</span>
+            </button>
+            <div class="hgal__cap">
+              <span class="mono">{n(i)} · {s.kicker}</span>
+              <strong>{s.caption}</strong>
+            </div>
+          </li>
+        ))}
+
+        <li class="hgal__end" data-hgal-panel>
+          <span class="mono eyebrow">Next frame</span>
+          <p class="hgal__endtitle">Your moments<br /><em class="serif">go here next.</em></p>
+          <a class="pill pill--blue" href="#join">Join the chapter <span class="arrow">→</span></a>
+        </li>
+      </ul>
     </div>
   </div>
 
