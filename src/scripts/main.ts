@@ -1111,13 +1111,21 @@ function initSpotlight(sec: HTMLElement, D: number) {
   // Day 1 / Day 2 tabs (opens on Day 2 when it's Day 2)
   const dayBtns = $$<HTMLButtonElement>("[data-evday]", spot);
   const panels = $$<HTMLElement>("[data-evdaypanel]", spot);
+  let dayAt = 0;
   const showDay = (i: number, animate = true) => {
+    const from = dayAt; dayAt = i;
     dayBtns.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
-    panels.forEach((p, k) => { p.hidden = k !== i; });
-    if (animate && D) {
-      const p = panels[i];
-      gsap.fromTo($$(".evtl__theme, .evtl__item", p), { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out", stagger: 0.04 });
-    }
+    const swap = () => {
+      panels.forEach((p, k) => { p.hidden = k !== i; });
+      if (animate && D) {
+        const dir = i > from ? 1 : -1;
+        gsap.fromTo($$(".evtl__theme, .evtl__item", panels[i]), { x: 28 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "expo.out", stagger: 0.045, overwrite: true });
+      }
+    };
+    if (animate && D && panels[from] && !panels[from].hidden && from !== i) {
+      gsap.to($$(".evtl__theme, .evtl__item", panels[from]), { x: -18 * (i > from ? 1 : -1), opacity: 0, duration: 0.22, ease: "power2.in", stagger: 0.015, overwrite: true,
+        onComplete: () => { gsap.set($$(".evtl__theme, .evtl__item", panels[from]), { clearProps: "x,opacity" }); swap(); } });
+    } else swap();
   };
   dayBtns.forEach((b, i) => b.addEventListener("click", () => { if (b.getAttribute("aria-selected") !== "true") showDay(i); }));
   dayBtns.forEach((b, i) => b.addEventListener("keydown", (e) => {
@@ -1146,14 +1154,30 @@ function initSpotlight(sec: HTMLElement, D: number) {
     const w = items[k].offsetWidth, p = pose[k] || rest[0];
     return { x: p.x * w, y: p.y * w, rotation: p.rotation, scale: p.scale };
   };
-  const place = (pose: typeof rest, dur: number) => items.forEach((it, k) => gsap.to(it, { ...at(pose, k), duration: dur * D, ease: "expo.out", overwrite: "auto" }));
+  // each poster has its own lift (y offset added on hover) so the fan pose and the hover never fight
+  const lift = items.map(() => ({ v: 0 }));
+  const place = (pose: typeof rest, dur: number) => items.forEach((it, k) => {
+    const p = at(pose, k);
+    gsap.to(it, { x: p.x, y: p.y + lift[k].v, rotation: p.rotation, scale: p.scale, duration: dur * D, ease: "expo.out", overwrite: "auto" });
+  });
+  let pose = rest;
   place(rest, 0);
-  window.addEventListener("resize", () => place(rest, 0));
+  window.addEventListener("resize", () => place(pose, 0));
   if (finePointer && !reduced) {
-    fan.addEventListener("pointerenter", () => place(open, 0.9));
-    fan.addEventListener("pointerleave", () => place(rest, 0.9));
-    items.forEach((it) => {
-      it.addEventListener("pointerenter", () => gsap.to(it, { y: (gsap.getProperty(it, "y") as number) - 14, duration: 0.5, ease: "expo.out" }));
+    // the whole fan tilts softly toward the pointer, like a stack held in the hand
+    gsap.set(fan, { transformPerspective: 1200, transformStyle: "preserve-3d" });
+    const rx = gsap.quickTo(fan, "rotationX", { duration: 1.1, ease: "power3.out" });
+    const ry = gsap.quickTo(fan, "rotationY", { duration: 1.1, ease: "power3.out" });
+    fan.addEventListener("pointerenter", () => { pose = open; place(open, 1.1); });
+    fan.addEventListener("pointermove", (e) => {
+      const r = fan.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 6);
+    });
+    fan.addEventListener("pointerleave", () => { pose = rest; lift.forEach((l) => (l.v = 0)); place(rest, 1.1); rx(0); ry(0); });
+    items.forEach((it, k) => {
+      it.addEventListener("pointerenter", () => { lift[k].v = -16; place(pose, 0.7); });
+      it.addEventListener("pointerleave", () => { lift[k].v = 0; place(pose, 0.7); });
     });
   }
 
@@ -1197,10 +1221,18 @@ function initPosterViewer(sec: HTMLElement, D: number) {
   const navs = $$(".lightbox__nav", pv);
   let list: P[] = [], at = 0, opener: HTMLElement | null = null, busy = false;
 
+  const cache = new Map<string, Promise<void>>();
+  const load = (src: string) => {
+    if (!cache.has(src)) { const im = new Image(); im.src = src; cache.set(src, im.decode().catch(() => {})); }
+    return cache.get(src)!;
+  };
+  const preloadNear = () => { if (list.length > 1) [at + 1, at - 1].forEach((k) => load(list[(k + list.length) % list.length].src)); };
   const fill = (k: number) => {
     at = (k + list.length) % list.length;
     const p = list[at];
     img.src = p.src; img.alt = p.alt;
+    const cur = thumbs.children[at] as HTMLElement | undefined;
+    cur?.scrollIntoView({ block: "nearest", inline: "center", behavior: D ? "smooth" : "auto" });
     $("[data-pv-label]", pv)!.textContent = p.label;
     $("[data-pv-count]", pv)!.textContent = list.length > 1 ? `${String(at + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}` : "";
     $$("button", thumbs).forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
@@ -1215,9 +1247,11 @@ function initPosterViewer(sec: HTMLElement, D: number) {
       return b;
     }) : []));
     navs.forEach((n) => { n.hidden = list.length < 2; });
+    await load(list[(k + list.length) % list.length].src);
     fill(k);
     pv.hidden = false; lenis?.stop(); document.body.style.overflow = "hidden";
     try { await img.decode(); } catch {}
+    preloadNear();
     const a = from.getBoundingClientRect(), b = img.getBoundingClientRect();
     gsap.timeline({ onComplete: () => { busy = false; $(".lightbox__close", pv)?.focus({ preventScroll: true }); } })
       .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5 * D }, 0)
@@ -1227,18 +1261,29 @@ function initPosterViewer(sec: HTMLElement, D: number) {
   }
   function closePv() {
     if (busy || pv.hidden) return; busy = true;
-    gsap.timeline({ onComplete: () => { pv.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
+    const tl = gsap.timeline({ onComplete: () => { pv.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
       .to(chrome, { opacity: 0, duration: 0.2 * D }, 0)
-      .to(img, { scale: 0.92, opacity: 0, duration: 0.4 * D, ease: "power2.in" }, 0)
-      .to(bg, { opacity: 0, duration: 0.4 * D }, 0.1 * D);
+      .to(bg, { opacity: 0, duration: 0.55 * D, ease: "power2.inOut" }, 0.1 * D);
+    // the poster glides back into its place on the page when that place is on screen and showing this poster
+    const a = opener?.getBoundingClientRect();
+    const same = opener && (opener.dataset.evposterSrc || Number(opener.dataset.evposterAt) === at) && !opener.classList.contains("evfan__more");
+    if (a && same && a.bottom > 0 && a.top < innerHeight) {
+      const b = img.getBoundingClientRect();
+      tl.to(img, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.min(a.width / b.width, a.height / b.height),
+        rotation: (gsap.getProperty(opener!, "rotation") as number) || 0, duration: 0.75 * D, ease: "expo.inOut" }, 0)
+        .to(img, { opacity: 0, duration: 0.15 * D }, 0.62 * D);
+    } else tl.to(img, { scale: 0.94, opacity: 0, duration: 0.45 * D, ease: "power3.in" }, 0);
   }
   function go(k: number, dir?: 1 | -1) {
     if (busy || k === at) return; busy = true;
     const d = dir ?? (k > at ? 1 : -1);
-    gsap.timeline({ onComplete: () => { busy = false; } })
-      .to(img, { x: -d * 70, opacity: 0, duration: 0.25 * D, ease: "power2.in" })
-      .add(() => fill(k))
-      .fromTo(img, { x: d * 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * D, ease: "expo.out" });
+    const next = list[(k + list.length) % list.length].src;
+    const ready = load(next);
+    const tl = gsap.timeline({ onComplete: () => { busy = false; preloadNear(); } });
+    tl.to(img, { x: -d * 48, scale: 0.97, opacity: 0, duration: 0.28 * D, ease: "power2.in" })
+      // hold here until the next poster is decoded, so it never flashes half-drawn
+      .add(() => { tl.pause(); ready.then(() => { fill(k); return img.decode().catch(() => {}); }).then(() => tl.resume()); })
+      .fromTo(img, { x: d * 48, scale: 0.97, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.6 * D, ease: "expo.out", immediateRender: false });
   }
   $$<HTMLElement>("[data-evposter-at]", sec).forEach((b) => b.addEventListener("click", () => openPv(summit, Number(b.dataset.evposterAt), b)));
   $$<HTMLElement>("[data-evposter-src]", sec).forEach((b) => b.addEventListener("click", () =>
@@ -1246,6 +1291,13 @@ function initPosterViewer(sec: HTMLElement, D: number) {
   $$("[data-pv-close]", pv).forEach((el) => el.addEventListener("click", closePv));
   $("[data-pv-prev]", pv)!.addEventListener("click", () => go(at - 1, -1));
   $("[data-pv-next]", pv)!.addEventListener("click", () => go(at + 1, 1));
+  // swipe between posters on touch screens
+  let sx = 0, sy = 0;
+  pv.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  pv.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (list.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  }, { passive: true });
   pv.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.preventDefault(); closePv(); }
     else if (e.key === "ArrowRight" && list.length > 1) go(at + 1, 1);

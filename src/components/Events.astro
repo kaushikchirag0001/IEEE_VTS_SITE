@@ -11,10 +11,10 @@ type Ev = {
   registerUrl?: string; registerUntil?: string; recapUrl?: string;
 };
 type Poster = { src: string; thumb?: string; label: string; alt: string };
-type Item = { time: string; title: string; kind?: string };
+type Item = { time: string; title: string; kind?: string; by?: string };
 type Featured = {
   title: string; tagline?: string; dates: string; timeNote?: string; start: string; end: string; venue?: string;
-  organiser?: string; advisor?: string; registerUrl?: string; registerUntil?: string;
+  organiser?: string; advisor?: string; registerUrl?: string; whatsappUrl?: string; registerUntil?: string;
   posters?: Poster[]; guests?: { name: string; role: string }[];
   schedule?: { day: string; date: string; label?: string; theme?: string; items: Item[] }[];
 };
@@ -147,7 +147,7 @@ const posterData = featured?.posters || [];
                         <span class="evtl__time mono">{it.time}</span>
                         <span class="evtl__dot" aria-hidden="true"></span>
                         <span class="evtl__ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ico[it.kind || "talk"] || ico.talk}></svg></span>
-                        <span class="evtl__title">{it.title}{parallel && <em class="evtl__par mono">Parallel</em>}</span>
+                        <span class="evtl__title">{it.title}{parallel && <em class="evtl__par mono">Parallel</em>}{it.by && <small class="evtl__by">{it.by}</small>}</span>
                         <span class="evtl__now mono" hidden>Now</span>
                       </li>
                     );

@@ -48,9 +48,9 @@
     "tagline": "Two days on emerging wireless technologies, spectrum innovation, 5G evolution, secure connectivity and next-generation connected mobility.",
     "dates": "8 & 9 January 2027",
     "timeNote": "10 AM onwards",
-    "start": "2027-01-08T09:30:00+05:30",
+    "start": "2027-01-08T10:00:00+05:30",
     "end": "2027-01-09T16:30:00+05:30",
-    "venue": "Peacock Hall, C-Block · KL University",
+    "venue": "Peacock Hall, C Block · KL University",
     "organiser": "IEEE VTS SB Chapter (VT06, SBC62881Q)",
     "advisor": "Dr. Sai Krishna Santosh G, Associate Professor, KL University",
     "registerUrl": "https://events.vtools.ieee.org/m/589919",
@@ -63,22 +63,16 @@
         "alt": "Invitation poster: IEEE VTS Future Mobility Summit 2027, 8 and 9 January 2027, 10 AM onwards, KL University, with the list of distinguished guests."
       },
       {
-        "src": "/images/events/fms2027/day1.webp",
-        "thumb": "/images/events/fms2027/day1-sm.webp",
-        "label": "Day 1 poster",
-        "alt": "Day 1 poster: Summit on emerging wireless technologies, spectrum innovation and next-generation connected mobility, 8 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
-      },
-      {
-        "src": "/images/events/fms2027/day2.webp",
-        "thumb": "/images/events/fms2027/day2-sm.webp",
-        "label": "Day 2 poster",
-        "alt": "Day 2 poster: Summit on 5G evolution, secure connectivity and next-generation architecture, 9 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
-      },
-      {
         "src": "/images/events/fms2027/schedule.webp",
         "thumb": "/images/events/fms2027/schedule-sm.webp",
         "label": "Full schedule",
         "alt": "Schedule poster for Day 1 and Day 2 of the summit."
+      },
+      {
+        "src": "/images/events/fms2027/day1.webp",
+        "thumb": "/images/events/fms2027/day1-sm.webp",
+        "label": "Day 1 poster",
+        "alt": "Day 1 poster: Summit on emerging wireless technologies, spectrum innovation and next-generation connected mobility, 8 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
       },
       {
         "src": "/images/events/fms2027/day1-schedule.webp",
@@ -87,10 +81,22 @@
         "alt": "Day 1 event schedule poster."
       },
       {
+        "src": "/images/events/fms2027/day2.webp",
+        "thumb": "/images/events/fms2027/day2-sm.webp",
+        "label": "Day 2 poster",
+        "alt": "Day 2 poster: Summit on 5G evolution, secure connectivity and next-generation architecture, 9 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
+      },
+      {
         "src": "/images/events/fms2027/day2-agenda.webp",
         "thumb": "/images/events/fms2027/day2-agenda-sm.webp",
         "label": "Day 2 agenda",
         "alt": "Day 2 agenda poster: technical talk and hands-on workshop, distinguished lecture, refreshment, panel discussion, gift distribution and vote of thanks."
+      },
+      {
+        "src": "/images/events/fms2027/programme.webp",
+        "thumb": "/images/events/fms2027/programme-sm.webp",
+        "label": "Final programme",
+        "alt": "Final programme for both days of the summit with speakers, venue Peacock Hall C Block, registration and WhatsApp QR codes, and the list of organisers."
       }
     ],
     "guests": [
@@ -120,12 +126,13 @@
         "items": [
           {
             "time": "10:00 AM – 11:00 AM",
-            "title": "Lamp Lighting and Introduction to IEEE VTS",
+            "title": "Lamp Lighting & Introduction to IEEE VTS",
             "kind": "ceremony"
           },
           {
             "time": "11:00 AM – 12:30 PM",
-            "title": "Industrial Talk by Ch. Rama Krishna and Website Launch",
+            "title": "Industrial Talk & Website Launch",
+            "by": "Ch. Rama Krishna",
             "kind": "talk"
           },
           {
@@ -135,7 +142,8 @@
           },
           {
             "time": "2:30 PM – 3:30 PM",
-            "title": "Distinguished Lecture by Prof. Giambattista Gruosso, IEEE VTS President",
+            "title": "Distinguished Lecture",
+            "by": "Prof. Giambattista Gruosso, President, IEEE VTS",
             "kind": "lecture"
           },
           {
@@ -145,18 +153,14 @@
           },
           {
             "time": "3:40 PM – 4:30 PM",
-            "title": "Poster Presentations",
-            "kind": "poster"
-          },
-          {
-            "time": "3:40 PM – 4:30 PM",
-            "title": "Industrial Talk by G. Pavan Kumar",
+            "title": "5G Beyond Speed: Architecture, Security and Business Opportunities",
+            "by": "Mr. G. Pavan Kumar, Staff Engineer, Qualcomm",
             "kind": "talk"
           },
           {
-            "time": "4:30 PM – 5:00 PM",
-            "title": "Vote of Thanks",
-            "kind": "thanks"
+            "time": "3:40 PM – 4:30 PM",
+            "title": "Poster Presentations",
+            "kind": "poster"
           }
         ]
       },
@@ -167,13 +171,21 @@
         "theme": "5G evolution, secure connectivity & next-generation architecture",
         "items": [
           {
+            "time": "10:00 AM – 11:30 AM",
+            "title": "Technical Talk: Analog IP for Satellite & V2V Communications",
+            "by": "RamaKrishna Chintalacheruvu",
+            "kind": "talk"
+          },
+          {
             "time": "10:00 AM – 12:00 PM",
-            "title": "Technical Talk and Hands-on Workshop",
+            "title": "Hands-on Workshop on 5G Testbeds",
+            "by": "Dr. Aravind Kilaru, Associate Professor, KLU · Venue: R&D Block, R205",
             "kind": "workshop"
           },
           {
             "time": "12:00 PM – 1:30 PM",
-            "title": "Distinguished Lecture by Prof. Swades De, IIT Delhi",
+            "title": "Distinguished Lecture: In-Band Coexistence and Spectrum Shared Communication",
+            "by": "Prof. Swades De, IIT Delhi",
             "kind": "lecture"
           },
           {
@@ -193,11 +205,12 @@
           },
           {
             "time": "3:40 PM – 4:30 PM",
-            "title": "Gift Distribution and Vote of Thanks",
+            "title": "Valedictory and Prize Distribution",
             "kind": "thanks"
           }
         ]
       }
-    ]
+    ],
+    "whatsappUrl": "https://chat.whatsapp.com/Inuhe8km4KlGxXBRNt7XVV"
   }
 }
