@@ -1,5 +1,34 @@
 {
-  "upcoming": [],
+  "upcoming": [
+    {
+      "title": "Future Mobility Summit 2027 · Day 1",
+      "date": "2027-01-08T09:30:00+05:30",
+      "endDate": "2027-01-08T17:00:00+05:30",
+      "venue": "Peacock Hall, C-Block · KL University",
+      "type": "Summit",
+      "speaker": "Prof. Giambattista Gruosso · Ch. Rama Krishna · G. Pavan Kumar",
+      "description": "Emerging wireless technologies, spectrum innovation and next-generation connected mobility — with a distinguished lecture by the IEEE VTS President, industrial talks, poster presentations and the launch of this website.",
+      "poster": "/images/events/fms2027/day1-sm.webp",
+      "posterFull": "/images/events/fms2027/day1.webp",
+      "posterAlt": "Day 1 poster: Summit on emerging wireless technologies, spectrum innovation and next-generation connected mobility, 8 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes.",
+      "registerUrl": "https://events.vtools.ieee.org/m/589919",
+      "registerUntil": "2027-01-08T00:00:00+05:30"
+    },
+    {
+      "title": "Future Mobility Summit 2027 · Day 2",
+      "date": "2027-01-09T09:30:00+05:30",
+      "endDate": "2027-01-09T16:30:00+05:30",
+      "venue": "Peacock Hall, C-Block · KL University",
+      "type": "Summit",
+      "speaker": "Prof. Swades De, IIT Delhi",
+      "description": "5G evolution, secure connectivity and next-generation architecture — a technical talk and hands-on workshop, a distinguished lecture and a panel discussion.",
+      "poster": "/images/events/fms2027/day2-sm.webp",
+      "posterFull": "/images/events/fms2027/day2.webp",
+      "posterAlt": "Day 2 poster: Summit on 5G evolution, secure connectivity and next-generation architecture, 9 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes.",
+      "registerUrl": "https://events.vtools.ieee.org/m/589919",
+      "registerUntil": "2027-01-08T00:00:00+05:30"
+    }
+  ],
   "past": [],
   "_example": {
     "title": "Intro to V2X communication",
@@ -13,5 +42,162 @@
     "registerUrl": "https://forms.gle/...",
     "recapUrl": "https://www.instagram.com/p/..."
   },
-  "_help": "Put every event in 'upcoming'. Once its endDate passes (or 3 hours after 'date' if no endDate), the site moves it to Past by itself. type: Workshop, Hackathon, Seminar, Technical Talk, Bootcamp or Competition (any other word adds a new filter). poster, speaker, registerUrl, recapUrl and endDate are optional."
+  "_help": "Put every event in 'upcoming'. Once its endDate passes (or 3 hours after 'date' if no endDate), the site moves it to Past by itself. type: Workshop, Hackathon, Seminar, Technical Talk, Bootcamp or Competition (any other word, like Summit, adds a new filter). poster, posterFull, speaker, registerUrl, registerUntil, recapUrl and endDate are optional. 'featured' shows a big spotlight above the list until its 'end' time; delete it or set it to null when there's nothing to feature.",
+  "featured": {
+    "title": "IEEE VTS Future Mobility Summit 2027",
+    "tagline": "Two days on emerging wireless technologies, spectrum innovation, 5G evolution, secure connectivity and next-generation connected mobility.",
+    "dates": "8 & 9 January 2027",
+    "timeNote": "10 AM onwards",
+    "start": "2027-01-08T09:30:00+05:30",
+    "end": "2027-01-09T16:30:00+05:30",
+    "venue": "Peacock Hall, C-Block · KL University",
+    "organiser": "IEEE VTS SB Chapter (VT06, SBC62881Q)",
+    "advisor": "Dr. Sai Krishna Santosh G, Associate Professor, KL University",
+    "registerUrl": "https://events.vtools.ieee.org/m/589919",
+    "registerUntil": "2027-01-08T00:00:00+05:30",
+    "posters": [
+      {
+        "src": "/images/events/fms2027/invitation.webp",
+        "thumb": "/images/events/fms2027/invitation-sm.webp",
+        "label": "Invitation",
+        "alt": "Invitation poster: IEEE VTS Future Mobility Summit 2027, 8 and 9 January 2027, 10 AM onwards, KL University, with the list of distinguished guests."
+      },
+      {
+        "src": "/images/events/fms2027/day1.webp",
+        "thumb": "/images/events/fms2027/day1-sm.webp",
+        "label": "Day 1 poster",
+        "alt": "Day 1 poster: Summit on emerging wireless technologies, spectrum innovation and next-generation connected mobility, 8 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
+      },
+      {
+        "src": "/images/events/fms2027/day2.webp",
+        "thumb": "/images/events/fms2027/day2-sm.webp",
+        "label": "Day 2 poster",
+        "alt": "Day 2 poster: Summit on 5G evolution, secure connectivity and next-generation architecture, 9 January 2027, 9:30 AM, KL University, with registration and WhatsApp QR codes."
+      },
+      {
+        "src": "/images/events/fms2027/schedule.webp",
+        "thumb": "/images/events/fms2027/schedule-sm.webp",
+        "label": "Full schedule",
+        "alt": "Schedule poster for Day 1 and Day 2 of the summit."
+      },
+      {
+        "src": "/images/events/fms2027/day1-schedule.webp",
+        "thumb": "/images/events/fms2027/day1-schedule-sm.webp",
+        "label": "Day 1 schedule",
+        "alt": "Day 1 event schedule poster."
+      },
+      {
+        "src": "/images/events/fms2027/day2-agenda.webp",
+        "thumb": "/images/events/fms2027/day2-agenda-sm.webp",
+        "label": "Day 2 agenda",
+        "alt": "Day 2 agenda poster: technical talk and hands-on workshop, distinguished lecture, refreshment, panel discussion, gift distribution and vote of thanks."
+      }
+    ],
+    "guests": [
+      {
+        "name": "Dr. Giambattista Gruosso",
+        "role": "President, IEEE VTS"
+      },
+      {
+        "name": "Dr. Swades De",
+        "role": "Professor, IIT Delhi"
+      },
+      {
+        "name": "Mr. Pavan Kumar Garikipati",
+        "role": "Staff Engineer, Qualcomm"
+      },
+      {
+        "name": "Mr. RamaKrishna Ch",
+        "role": "CTO, KriSemi Design Technologies"
+      }
+    ],
+    "schedule": [
+      {
+        "day": "Day 1",
+        "date": "2027-01-08",
+        "label": "Fri · 8 Jan",
+        "theme": "Emerging wireless technologies, spectrum innovation & next-generation connected mobility",
+        "items": [
+          {
+            "time": "10:00 AM – 11:00 AM",
+            "title": "Lamp Lighting and Introduction to IEEE VTS",
+            "kind": "ceremony"
+          },
+          {
+            "time": "11:00 AM – 12:30 PM",
+            "title": "Industrial Talk by Ch. Rama Krishna and Website Launch",
+            "kind": "talk"
+          },
+          {
+            "time": "12:40 PM – 2:15 PM",
+            "title": "Lunch Break",
+            "kind": "meal"
+          },
+          {
+            "time": "2:30 PM – 3:30 PM",
+            "title": "Distinguished Lecture by Prof. Giambattista Gruosso, IEEE VTS President",
+            "kind": "lecture"
+          },
+          {
+            "time": "3:30 PM – 3:40 PM",
+            "title": "Refreshment Break",
+            "kind": "break"
+          },
+          {
+            "time": "3:40 PM – 4:30 PM",
+            "title": "Poster Presentations",
+            "kind": "poster"
+          },
+          {
+            "time": "3:40 PM – 4:30 PM",
+            "title": "Industrial Talk by G. Pavan Kumar",
+            "kind": "talk"
+          },
+          {
+            "time": "4:30 PM – 5:00 PM",
+            "title": "Vote of Thanks",
+            "kind": "thanks"
+          }
+        ]
+      },
+      {
+        "day": "Day 2",
+        "date": "2027-01-09",
+        "label": "Sat · 9 Jan",
+        "theme": "5G evolution, secure connectivity & next-generation architecture",
+        "items": [
+          {
+            "time": "10:00 AM – 12:00 PM",
+            "title": "Technical Talk and Hands-on Workshop",
+            "kind": "workshop"
+          },
+          {
+            "time": "12:00 PM – 1:30 PM",
+            "title": "Distinguished Lecture by Prof. Swades De, IIT Delhi",
+            "kind": "lecture"
+          },
+          {
+            "time": "1:30 PM – 2:30 PM",
+            "title": "Lunch Break",
+            "kind": "meal"
+          },
+          {
+            "time": "2:30 PM – 3:30 PM",
+            "title": "Panel Discussion",
+            "kind": "panel"
+          },
+          {
+            "time": "3:30 PM – 3:40 PM",
+            "title": "Refreshment Break",
+            "kind": "break"
+          },
+          {
+            "time": "3:40 PM – 4:30 PM",
+            "title": "Gift Distribution and Vote of Thanks",
+            "kind": "thanks"
+          }
+        ]
+      }
+    ]
+  }
 }

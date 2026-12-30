@@ -854,7 +854,8 @@ function initEvents() {
       $("[data-evlive]", c)!.hidden = !live;
       $("[data-evdone]", c)!.hidden = !past;
       c.classList.toggle("is-past", past);
-      const reg = $("[data-evreg]", c); if (reg) reg.hidden = past;
+      const reg = $("[data-evreg]", c);
+      if (reg) { const until = reg.dataset.until ? +new Date(reg.dataset.until) : Infinity; reg.hidden = past || now > until; }
       const cal = $("[data-evcal]", c); if (cal) cal.hidden = past;
       const recap = $("[data-evrecap]", c); if (recap) recap.hidden = !past;
       const box = $("[data-evcountdown]", c)!;
@@ -1005,6 +1006,9 @@ function initEvents() {
     });
   }
 
+  initSpotlight(sec, D);
+  initPosterViewer(sec, D);
+
   apply("init");
   requestAnimationFrame(() => { moveBlob(pills[0], true); moveThumb(modes[0], true); });
   window.addEventListener("resize", () => {
@@ -1042,6 +1046,211 @@ function initEvents() {
       },
     });
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Featured event: poster fan, countdown, live "now" marker, schedule  */
+/* ------------------------------------------------------------------ */
+function initSpotlight(sec: HTMLElement, D: number) {
+  const spotEl = $("[data-evspot]", sec);
+  if (!spotEl) return;
+  const spot: HTMLElement = spotEl;
+  const start = +new Date(spot.dataset.start!), end = +new Date(spot.dataset.end!);
+  if (Date.now() > end) { spot.hidden = true; return; }      // over: the cards below (now in Past) take over
+
+  // countdown, live badge, registration window, current session
+  const units = Object.fromEntries($$("[data-u]", spot).map((b) => [b.dataset.u!, b])) as Record<string, HTMLElement>;
+  const countBox = $("[data-evspot-count]", spot)!;
+  const liveBox = $("[data-evspot-live]", spot)!;
+  const badge = $("[data-evspot-badge]", spot)!;
+  const reg = $("[data-evspot-reg]", spot);
+  const closed = $("[data-evspot-closed]", spot)!;
+  const slotTime = (date: string, t: string) => {
+    const m = t.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i); if (!m) return NaN;
+    let h = Number(m[1]) % 12; if (/pm/i.test(m[3])) h += 12;
+    return +new Date(`${date}T${String(h).padStart(2, "0")}:${m[2]}:00+05:30`);
+  };
+  const slots = $$<HTMLElement>("[data-evdaypanel]", spot).flatMap((panel) =>
+    $$<HTMLElement>("[data-evslot]", panel).map((li) => {
+      const [a, b] = li.dataset.evslot!.split(/[–-]/);
+      return { li, panel, from: slotTime(panel.dataset.date!, a), to: slotTime(panel.dataset.date!, b) };
+    }));
+  const two = (n: number) => String(n).padStart(2, "0");
+  const set = (k: string, v: string) => {
+    const el = units[k]; if (!el || el.textContent === v) return;
+    el.textContent = v;
+    if (D) gsap.fromTo(el, { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "expo.out" });
+  };
+  function tick() {
+    const now = Date.now();
+    if (now > end) { spot.hidden = true; clearInterval(timer); return; }
+    const live = now >= start;
+    countBox.hidden = live; liveBox.hidden = !live;
+    badge.textContent = live ? "Flagship event · Live now" : "Flagship event · Upcoming";
+    if (reg) { const until = reg.dataset.until ? +new Date(reg.dataset.until) : end; const open = now <= until; reg.hidden = !open; closed.hidden = open; }
+    if (!live) {
+      let r = Math.floor((start - now) / 1000);
+      const d = Math.floor(r / 86400); r -= d * 86400;
+      const h = Math.floor(r / 3600); r -= h * 3600;
+      const m = Math.floor(r / 60);
+      set("d", two(d)); set("h", two(h)); set("m", two(m)); set("s", two(r - m * 60));
+    }
+    slots.forEach(({ li, from, to }) => {
+      const on = now >= from && now < to;
+      li.classList.toggle("is-now", on); li.classList.toggle("is-done", now >= to);
+      $(".evtl__now", li)!.hidden = !on;
+    });
+  }
+  let timer = 0;
+  tick();
+  ScrollTrigger.create({
+    trigger: spot, start: "top bottom", end: "bottom top",
+    onToggle: (st) => { clearInterval(timer); if (st.isActive) { tick(); timer = window.setInterval(tick, 1000); } },
+  });
+
+  // Day 1 / Day 2 tabs (opens on Day 2 when it's Day 2)
+  const dayBtns = $$<HTMLButtonElement>("[data-evday]", spot);
+  const panels = $$<HTMLElement>("[data-evdaypanel]", spot);
+  const showDay = (i: number, animate = true) => {
+    dayBtns.forEach((b, k) => b.setAttribute("aria-selected", String(k === i)));
+    panels.forEach((p, k) => { p.hidden = k !== i; });
+    if (animate && D) {
+      const p = panels[i];
+      gsap.fromTo($$(".evtl__theme, .evtl__item", p), { x: 24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: "expo.out", stagger: 0.04 });
+    }
+  };
+  dayBtns.forEach((b, i) => b.addEventListener("click", () => { if (b.getAttribute("aria-selected") !== "true") showDay(i); }));
+  dayBtns.forEach((b, i) => b.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const j = (i + (e.key === "ArrowRight" ? 1 : -1) + dayBtns.length) % dayBtns.length;
+    dayBtns[j].focus(); showDay(j);
+  }));
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+  const todayIdx = panels.findIndex((p) => p.dataset.date === today);
+  if (todayIdx > 0) showDay(todayIdx, false);
+
+  // the poster fan: posters are dealt in, then spread apart on hover
+  const fan = $("[data-evfan]", spot)!;
+  const items = $$<HTMLElement>(".evfan__item", fan);
+  const rest = [
+    { x: 0, y: 0, rotation: 0, scale: 1 },
+    { x: -0.3, y: 0.03, rotation: -9, scale: 0.9 },
+    { x: 0.3, y: 0.03, rotation: 9, scale: 0.9 },
+  ];
+  const open = [
+    { x: 0, y: -0.02, rotation: 0, scale: 1.02 },
+    { x: -0.4, y: 0.05, rotation: -12, scale: 0.9 },
+    { x: 0.36, y: 0.05, rotation: 11, scale: 0.9 },
+  ];
+  const at = (pose: typeof rest, k: number) => {
+    const w = items[k].offsetWidth, p = pose[k] || rest[0];
+    return { x: p.x * w, y: p.y * w, rotation: p.rotation, scale: p.scale };
+  };
+  const place = (pose: typeof rest, dur: number) => items.forEach((it, k) => gsap.to(it, { ...at(pose, k), duration: dur * D, ease: "expo.out", overwrite: "auto" }));
+  place(rest, 0);
+  window.addEventListener("resize", () => place(rest, 0));
+  if (finePointer && !reduced) {
+    fan.addEventListener("pointerenter", () => place(open, 0.9));
+    fan.addEventListener("pointerleave", () => place(rest, 0.9));
+    items.forEach((it) => {
+      it.addEventListener("pointerenter", () => gsap.to(it, { y: (gsap.getProperty(it, "y") as number) - 14, duration: 0.5, ease: "expo.out" }));
+    });
+  }
+
+  if (!reduced) {
+    const info = $$(".evspot__info > *", spot);
+    gsap.set(items, { opacity: 0 });
+    ScrollTrigger.create({
+      trigger: spot, start: "top 78%", once: true,
+      onEnter: () => {
+        gsap.from(spot, { clipPath: "inset(8% 8% 8% 8% round 60px)", duration: 1.3, ease: "expo.out", clearProps: "clipPath" });
+        items.slice().reverse().forEach((it, n) => {
+          const k = items.length - 1 - n;
+          gsap.fromTo(it, { opacity: 0, y: 260, rotation: gsap.utils.random(-30, 30), scale: 0.8 },
+            { opacity: 1, ...at(rest, k), duration: 1.2, ease: "expo.out", delay: 0.15 + n * 0.12 });
+        });
+        gsap.from($(".evfan__more", fan), { y: 30, opacity: 0, duration: 0.8, ease: "expo.out", delay: 0.7 });
+        gsap.from(info, { y: 36, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.07, delay: 0.25 });
+        gsap.from($$(".evspot__count div", spot), { rotationX: -90, opacity: 0, transformPerspective: 600, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.7 });
+      },
+    });
+    const guests = $$("[data-evguest]", spot);
+    if (guests.length) gsap.from(guests, { y: 40, opacity: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: guests[0], start: "top 88%", once: true } });
+    const firstPanel = panels.find((p) => !p.hidden);
+    if (firstPanel) gsap.from($$(".evtl__item", firstPanel), { x: 30, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.05, scrollTrigger: { trigger: firstPanel, start: "top 85%", once: true } });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Poster viewer: summit posters (with thumbnails) and card posters     */
+/* ------------------------------------------------------------------ */
+function initPosterViewer(sec: HTMLElement, D: number) {
+  const pvEl = $("[data-pviewer]", sec);
+  if (!pvEl) return;
+  const pv: HTMLElement = pvEl;
+  type P = { src: string; thumb?: string; label: string; alt: string };
+  const summit: P[] = JSON.parse($("#evposters-data", sec)?.textContent || "[]");
+  const img = $<HTMLImageElement>("[data-pv-img]", pv)!;
+  const bg = $(".pviewer__bg", pv)!;
+  const thumbs = $("[data-pv-thumbs]", pv)!;
+  const chrome = $$(".lightbox__nav, .lightbox__close, .pviewer__fig figcaption, .pviewer__thumbs", pv);
+  const navs = $$(".lightbox__nav", pv);
+  let list: P[] = [], at = 0, opener: HTMLElement | null = null, busy = false;
+
+  const fill = (k: number) => {
+    at = (k + list.length) % list.length;
+    const p = list[at];
+    img.src = p.src; img.alt = p.alt;
+    $("[data-pv-label]", pv)!.textContent = p.label;
+    $("[data-pv-count]", pv)!.textContent = list.length > 1 ? `${String(at + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}` : "";
+    $$("button", thumbs).forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
+  };
+  async function openPv(l: P[], k: number, from: HTMLElement) {
+    if (busy) return; busy = true;
+    list = l; opener = from;
+    thumbs.replaceChildren(...(list.length > 1 ? list.map((p, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Show ${p.label}`);
+      const t = document.createElement("img"); t.src = p.thumb || p.src; t.alt = ""; b.append(t);
+      b.addEventListener("click", () => go(i));
+      return b;
+    }) : []));
+    navs.forEach((n) => { n.hidden = list.length < 2; });
+    fill(k);
+    pv.hidden = false; lenis?.stop(); document.body.style.overflow = "hidden";
+    try { await img.decode(); } catch {}
+    const a = from.getBoundingClientRect(), b = img.getBoundingClientRect();
+    gsap.timeline({ onComplete: () => { busy = false; $(".lightbox__close", pv)?.focus({ preventScroll: true }); } })
+      .fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5 * D }, 0)
+      .fromTo(img, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.min(a.width / b.width, a.height / b.height), rotation: (gsap.getProperty(from, "rotation") as number) || 0 },
+        { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.9 * D, ease: "expo.inOut" }, 0)
+      .fromTo(chrome, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 * D, stagger: 0.05, ease: "expo.out" }, 0.5 * D);
+  }
+  function closePv() {
+    if (busy || pv.hidden) return; busy = true;
+    gsap.timeline({ onComplete: () => { pv.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
+      .to(chrome, { opacity: 0, duration: 0.2 * D }, 0)
+      .to(img, { scale: 0.92, opacity: 0, duration: 0.4 * D, ease: "power2.in" }, 0)
+      .to(bg, { opacity: 0, duration: 0.4 * D }, 0.1 * D);
+  }
+  function go(k: number, dir?: 1 | -1) {
+    if (busy || k === at) return; busy = true;
+    const d = dir ?? (k > at ? 1 : -1);
+    gsap.timeline({ onComplete: () => { busy = false; } })
+      .to(img, { x: -d * 70, opacity: 0, duration: 0.25 * D, ease: "power2.in" })
+      .add(() => fill(k))
+      .fromTo(img, { x: d * 70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5 * D, ease: "expo.out" });
+  }
+  $$<HTMLElement>("[data-evposter-at]", sec).forEach((b) => b.addEventListener("click", () => openPv(summit, Number(b.dataset.evposterAt), b)));
+  $$<HTMLElement>("[data-evposter-src]", sec).forEach((b) => b.addEventListener("click", () =>
+    openPv([{ src: b.dataset.evposterSrc!, label: b.dataset.evposterLabel || "Poster", alt: b.dataset.evposterAlt || "" }], 0, b)));
+  $$("[data-pv-close]", pv).forEach((el) => el.addEventListener("click", closePv));
+  $("[data-pv-prev]", pv)!.addEventListener("click", () => go(at - 1, -1));
+  $("[data-pv-next]", pv)!.addEventListener("click", () => go(at + 1, 1));
+  pv.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); closePv(); }
+    else if (e.key === "ArrowRight" && list.length > 1) go(at + 1, 1);
+    else if (e.key === "ArrowLeft" && list.length > 1) go(at - 1, -1);
+  });
 }
 
 function initGallery() {

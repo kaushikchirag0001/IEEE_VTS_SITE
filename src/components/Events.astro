@@ -7,8 +7,18 @@ const igHandle = ig ? "@" + ig.replace(/\/+$/, "").split("/").pop() : "";
 // The site sorts them itself: once an event's end time passes, it moves to Past automatically.
 type Ev = {
   title: string; date: string; endDate?: string; venue?: string; type?: string; speaker?: string;
-  description?: string; poster?: string; registerUrl?: string; recapUrl?: string;
+  description?: string; poster?: string; posterFull?: string; posterAlt?: string;
+  registerUrl?: string; registerUntil?: string; recapUrl?: string;
 };
+type Poster = { src: string; thumb?: string; label: string; alt: string };
+type Item = { time: string; title: string; kind?: string };
+type Featured = {
+  title: string; tagline?: string; dates: string; timeNote?: string; start: string; end: string; venue?: string;
+  organiser?: string; advisor?: string; registerUrl?: string; registerUntil?: string;
+  posters?: Poster[]; guests?: { name: string; role: string }[];
+  schedule?: { day: string; date: string; label?: string; theme?: string; items: Item[] }[];
+};
+const featured = ((events as any).featured || null) as Featured | null;
 const all = [...(events.upcoming as Ev[]), ...(events.past as Ev[])]
   .filter((e) => e && e.title && e.date && !isNaN(+new Date(e.date)))
   .sort((a, b) => +new Date(a.date) - +new Date(b.date));
@@ -30,6 +40,25 @@ const gcal = (e: Ev) => {
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 };
 const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Technical Talk": 3, Bootcamp: 4, Competition: 5 };
+const ico: Record<string, string> = {
+  ceremony: '<path d="M12 3c2 3 3 4.6 3 6.5a3 3 0 0 1-6 0C9 7.6 10 6 12 3Z"/><path d="M5 15h14l-2 6H7z"/>',
+  talk: '<rect x="8" y="9" width="8" height="12" rx="1"/><circle cx="12" cy="5" r="2.2"/><path d="M5 21h14"/>',
+  lecture: '<path d="M3 9 12 4l9 5-9 5z"/><path d="M7 11.5V16c0 1.3 2.2 3 5 3s5-1.7 5-3v-4.5"/>',
+  meal: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 1.5-2.5 4-2.5 6.5H17V21"/>',
+  break: '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+  poster: '<rect x="4" y="3" width="16" height="12" rx="1"/><path d="M8 21l4-6 4 6M8 8h8M8 11h5"/>',
+  workshop: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  panel: '<circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3 19c0-3 2.2-5 5-5s5 2 5 5M11 19c0-3 2.2-5 5-5s5 2 5 5"/>',
+  thanks: '<rect x="4" y="9" width="16" height="12" rx="1"/><path d="M12 9v12M4 13h16M12 9C10 5 6.5 5.5 7 8c.3 1 2 1 5 1Zm0 0c2-4 5.5-3.5 5-1-.3 1-2 1-5 1Z"/>',
+};
+const initials = (n: string) => n.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const fGcal = featured ? (() => {
+  const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const p = new URLSearchParams({ action: "TEMPLATE", text: featured.title, dates: `${f(new Date(featured.start))}/${f(new Date(featured.end))}`,
+    location: featured.venue || "KL University", details: `${featured.tagline || ""}${featured.registerUrl ? "\n\nRegister: " + featured.registerUrl : ""}` });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+})() : "";
+const posterData = featured?.posters || [];
 ---
 <section class="events section-pad" id="events" aria-labelledby="events-title" data-events>
   <div class="wrap">
@@ -40,6 +69,96 @@ const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Te
       </div>
       <p class="lede" data-reveal>Workshops, expert talks, hackathons and hands-on sessions — find one, add it to your calendar, and register.</p>
     </div>
+
+    {featured && (
+      <article class="evspot" data-evspot data-start={featured.start} data-end={featured.end} aria-labelledby="evspot-title">
+        <div class="evspot__top">
+          <div class="evspot__fan" data-evfan>
+            {posterData.slice(0, 3).map((p, i) => (
+              <button type="button" class={`evfan__item evfan__item--${i}`} data-evposter-at={i} aria-label={`View ${p.label}`} data-cursor="View">
+                <img src={p.thumb || p.src} alt={p.alt} loading="lazy" decoding="async" draggable="false" />
+                <span class="evfan__label mono">{p.label}</span>
+              </button>
+            ))}
+            {posterData.length > 3 && (
+              <button type="button" class="evfan__more mono" data-evposter-at="0">
+                <span class="evfan__thumbs" aria-hidden="true">{posterData.slice(3, 6).map((p) => <img src={p.thumb || p.src} alt="" loading="lazy" />)}</span>
+                All {posterData.length} posters <span aria-hidden="true">↗</span>
+              </button>
+            )}
+          </div>
+
+          <div class="evspot__info">
+            <span class="evspot__badge mono"><i aria-hidden="true"></i><span data-evspot-badge>Flagship event · Upcoming</span></span>
+            <h3 class="evspot__title" id="evspot-title">{featured.title.replace(/\s*Future Mobility Summit.*$/, "")} <span>Future Mobility</span> <em class="serif">Summit 2027</em></h3>
+            {featured.tagline && <p class="evspot__tag">{featured.tagline}</p>}
+            <dl class="evspot__facts">
+              <div><dt class="mono">Dates</dt><dd>{featured.dates}</dd></div>
+              {featured.timeNote && <div><dt class="mono">Time</dt><dd>{featured.timeNote}</dd></div>}
+              {featured.venue && <div><dt class="mono">Venue</dt><dd>{featured.venue}</dd></div>}
+              {featured.organiser && <div><dt class="mono">Organised by</dt><dd>{featured.organiser}</dd></div>}
+            </dl>
+            <div class="evspot__count" data-evspot-count aria-live="off">
+              <div><b data-u="d">00</b><span class="mono">Days</span></div>
+              <div><b data-u="h">00</b><span class="mono">Hours</span></div>
+              <div><b data-u="m">00</b><span class="mono">Mins</span></div>
+              <div><b data-u="s">00</b><span class="mono">Secs</span></div>
+            </div>
+            <p class="evspot__live mono" data-evspot-live hidden><i aria-hidden="true"></i> <span>Happening now</span></p>
+            <div class="evspot__actions">
+              {featured.registerUrl && <a class="pill pill--blue" href={featured.registerUrl} target="_blank" rel="noopener noreferrer" data-evspot-reg data-until={featured.registerUntil}>Register on IEEE vTools <span class="arrow">↗</span></a>}
+              <span class="evspot__closed mono" data-evspot-closed hidden>Registration closed</span>
+              <a class="evcard__cal mono" href={fGcal} target="_blank" rel="noopener noreferrer">+ Add both days to calendar</a>
+            </div>
+          </div>
+        </div>
+
+        {featured.guests && featured.guests.length > 0 && (
+          <div class="evspot__guests">
+            <h4 class="mono">Distinguished guests</h4>
+            <ul role="list">
+              {featured.guests.map((g, i) => (
+                <li data-evguest><span class="evguest__av" aria-hidden="true">{initials(g.name)}</span><span><strong>{g.name}</strong><span>{g.role}</span></span></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {featured.schedule && featured.schedule.length > 0 && (
+          <div class="evspot__sched">
+            <div class="evspot__schedhead">
+              <h4 class="mono">Schedule</h4>
+              <div class="evdays" role="tablist" aria-label="Choose a day">
+                {featured.schedule.map((d, i) => (
+                  <button type="button" role="tab" class="evdays__btn" id={`evday-tab-${i}`} aria-controls={`evday-${i}`} aria-selected={i === 0 ? "true" : "false"} data-evday={i}>
+                    <strong>{d.day}</strong><span class="mono">{d.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {featured.schedule.map((d, i) => (
+              <div class="evtl" id={`evday-${i}`} role="tabpanel" aria-labelledby={`evday-tab-${i}`} data-evdaypanel={i} data-date={d.date} hidden={i !== 0}>
+                {d.theme && <p class="evtl__theme">{d.theme}</p>}
+                <ol class="evtl__list" role="list">
+                  {d.items.map((it, k) => {
+                    const parallel = (k > 0 && d.items[k - 1].time === it.time) || (k < d.items.length - 1 && d.items[k + 1].time === it.time);
+                    return (
+                      <li class={`evtl__item evtl__item--${it.kind || "talk"}`} data-evslot={it.time}>
+                        <span class="evtl__time mono">{it.time}</span>
+                        <span class="evtl__dot" aria-hidden="true"></span>
+                        <span class="evtl__ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ico[it.kind || "talk"] || ico.talk}></svg></span>
+                        <span class="evtl__title">{it.title}{parallel && <em class="evtl__par mono">Parallel</em>}</span>
+                        <span class="evtl__now mono" hidden>Now</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
+        )}
+      </article>
+    )}
 
     <div class="evbar" data-evbar>
       <div class="evmode" role="tablist" aria-label="Show upcoming or past events">
@@ -77,9 +196,13 @@ const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Te
         return (
           <article class="evcard" data-ev data-type={t} data-start={d.toISOString()} data-end={end.toISOString()} data-search={search} style={`--h:${(hue[t] ?? 6) * 22}deg`}>
             <div class="evcard__tilt" data-evtilt>
-              <div class="evcard__media">
+              <div class:list={["evcard__media", e.poster && "evcard__media--poster"]}>
                 {e.poster ? (
-                  <img src={e.poster} alt="" loading="lazy" decoding="async" />
+                  <button type="button" class="evcard__poster" data-evposter-src={e.posterFull || e.poster} data-evposter-alt={e.posterAlt || `${e.title} poster`} data-evposter-label={e.title} aria-label={`View poster: ${e.title}`} data-cursor="View">
+                    <span class="evcard__posterbg" style={`background-image:url(${e.poster})`} aria-hidden="true"></span>
+                    <img src={e.poster} alt={e.posterAlt || `${e.title} poster`} loading="lazy" decoding="async" />
+                    <span class="evcard__zoom" aria-hidden="true">↗</span>
+                  </button>
                 ) : (
                   <div class="evcard__art" aria-hidden="true">
                     <span class="evcard__artword">{t}</span>
@@ -104,7 +227,7 @@ const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Te
                 {e.description && <p class="evcard__desc">{e.description}</p>}
                 <div class="evcard__count mono" data-evcountdown aria-live="off"></div>
                 <div class="evcard__actions">
-                  {e.registerUrl && <a class="pill pill--blue evcard__reg" href={e.registerUrl} target="_blank" rel="noopener noreferrer" data-evreg>Register <span class="arrow">↗</span></a>}
+                  {e.registerUrl && <a class="pill pill--blue evcard__reg" href={e.registerUrl} target="_blank" rel="noopener noreferrer" data-evreg data-until={e.registerUntil}>Register <span class="arrow">↗</span></a>}
                   <a class="evcard__cal mono" href={gcal(e)} target="_blank" rel="noopener noreferrer" data-evcal>+ Add to calendar</a>
                   {e.recapUrl && <a class="evcard__cal mono" href={e.recapUrl} target="_blank" rel="noopener noreferrer" data-evrecap hidden>Recap ↗</a>}
                 </div>
@@ -135,4 +258,17 @@ const hue: Record<string, number> = { Workshop: 0, Hackathon: 1, Seminar: 2, "Te
       </div>
     </div>
   </div>
+
+  <div class="pviewer" data-pviewer hidden role="dialog" aria-modal="true" aria-label="Poster viewer">
+    <div class="pviewer__bg" data-pv-close></div>
+    <figure class="pviewer__fig">
+      <img data-pv-img alt="" />
+      <figcaption><strong data-pv-label></strong><span class="mono" data-pv-count></span></figcaption>
+    </figure>
+    <div class="pviewer__thumbs" data-pv-thumbs></div>
+    <button type="button" class="lightbox__nav lightbox__nav--prev" data-pv-prev aria-label="Previous poster">←</button>
+    <button type="button" class="lightbox__nav lightbox__nav--next" data-pv-next aria-label="Next poster">→</button>
+    <button type="button" class="lightbox__close mono" data-pv-close aria-label="Close poster viewer">Close ✕</button>
+  </div>
+  <script type="application/json" id="evposters-data" set:html={JSON.stringify(posterData).replace(/</g, "\\u003c")}></script>
 </section>
