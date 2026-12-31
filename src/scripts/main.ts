@@ -134,44 +134,6 @@ function whenOnScreen(): Promise<void> {
   });
 }
 
-// stars for the intro: they drift slowly toward the viewer and twinkle; now and then one streaks past
-function startStars(cv: HTMLCanvasElement | null): () => void {
-  const g = cv?.getContext("2d");
-  if (!cv || !g) return () => {};
-  let w = 0, h = 0, dpr = 1, raf = 0, last = performance.now(), nextShoot = last + 1400;
-  const fit = () => { dpr = Math.min(2, devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  fit(); addEventListener("resize", fit);
-  const N = Math.round(Math.min(320, Math.max(140, (w * h) / 5200)));
-  const stars = Array.from({ length: N }, () => ({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), t: Math.random() * 6.28, s: 0.6 + Math.random() * 1.4, c: Math.random() < 0.25 ? "150,215,255" : "236,244,252" }));
-  let shoot: { x: number; y: number; vx: number; vy: number; life: number } | null = null;
-  const draw = (now: number) => {
-    const dt = Math.min(50, now - last) / 1000; last = now;
-    g.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h * 0.45, R = Math.max(w, h) * 0.6;
-    for (const s of stars) {
-      if (!reduced) { s.z -= dt * 0.035; s.t += dt * (1.2 + s.s); if (s.z <= 0.02) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; } }
-      const k = 0.35 / s.z, x = cx + s.x * R * k * 0.55, y = cy + s.y * R * k * 0.55;
-      if (x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
-      const a = Math.min(1, (1 - s.z) * 1.6) * (0.55 + 0.45 * Math.sin(s.t));
-      const r = s.s * (0.5 + (1 - s.z) * 0.9);
-      g.fillStyle = `rgba(${s.c},${a.toFixed(3)})`; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-      if (r > 1.5 && a > 0.7) { g.fillStyle = `rgba(${s.c},${(a * 0.12).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 3.2, 0, 6.283); g.fill(); }
-    }
-    if (!reduced && now > nextShoot && !shoot) { const fromLeft = Math.random() < 0.5; shoot = { x: fromLeft ? w * (0.05 + Math.random() * 0.3) : w * (0.65 + Math.random() * 0.3), y: h * (0.08 + Math.random() * 0.25), vx: (fromLeft ? 1 : -1) * w * 0.9, vy: h * 0.32, life: 0 }; nextShoot = now + 2600 + Math.random() * 2200; }
-    if (shoot) {
-      shoot.life += dt; const p = shoot.life / 0.75, x = shoot.x + shoot.vx * shoot.life, y = shoot.y + shoot.vy * shoot.life;
-      const tail = 0.12, grad = g.createLinearGradient(x, y, x - shoot.vx * tail, y - shoot.vy * tail);
-      const al = Math.sin(Math.min(1, p) * Math.PI) * 0.85;
-      grad.addColorStop(0, `rgba(236,246,255,${al.toFixed(3)})`); grad.addColorStop(1, "rgba(150,215,255,0)");
-      g.strokeStyle = grad; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x - shoot.vx * tail, y - shoot.vy * tail); g.stroke();
-      if (p >= 1) shoot = null;
-    }
-    raf = requestAnimationFrame(draw);
-  };
-  raf = requestAnimationFrame(draw);
-  return () => { cancelAnimationFrame(raf); removeEventListener("resize", fit); };
-}
-
 function runIntro(): Promise<void> {
   const loader = $("[data-loader]");
   if (!loader || !root.classList.contains("show-intro")) { loader?.remove(); return Promise.resolve(); }
@@ -186,7 +148,6 @@ function runIntro(): Promise<void> {
     const canvas = $<HTMLCanvasElement>("[data-intro-canvas]", loader)!;
     const chars = $$("[data-intro-society] span", loader);
     const tagline = $("[data-intro-tagline]", loader)!;
-    const stopStars = startStars($<HTMLCanvasElement>("[data-intro-stars]", loader));
     const counter = { v: 0 };
     const setCount = () => { countEl.firstChild!.textContent = String(Math.round(counter.v)).padStart(2, "0"); };
 
@@ -207,7 +168,7 @@ function runIntro(): Promise<void> {
       const b = brandLogo.getBoundingClientRect();
       const exit = gsap.timeline({
         onComplete: () => {
-          cleanup?.(); stopStars(); loader.remove(); document.body.classList.remove("is-loading");
+          cleanup?.(); loader.remove(); document.body.classList.remove("is-loading");
           root.classList.remove("show-intro"); lenis?.start(); resolve();
         },
       });

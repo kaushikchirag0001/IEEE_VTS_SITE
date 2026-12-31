@@ -996,18 +996,6 @@ html.calm .evempty__radar i, html.calm .evcard__live i { animation: none; opacit
 }
 @media (prefers-reduced-motion: reduce) { .evtl__poster img, .evguest__av--photo img { transition: none; } }
 
-/* intro: a night sky — deep navy with slowly drifting, twinkling stars */
-.loader { background: radial-gradient(85% 75% at 50% 42%, #0c2442 0%, #071629 52%, #030913 100%); color: #e8f0f8; }
-.loader::before { background-image: linear-gradient(rgba(120,190,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(120,190,255,.05) 1px, transparent 1px); opacity: .7; }
-.loader__stars { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.loader__top, .loader__bottom { color: rgba(232,240,248,.55); }
-.loader__count { color: #f3f7fb; }
-.loader__count small { color: rgba(232,240,248,.5); }
-.loader__society { color: #e8f0f8; }
-.loader__tagline { color: #6fd0ff; }
-.loader__skip { color: rgba(232,240,248,.7); }
-.loader__skip:hover { color: #6fd0ff; }
-
 /* reading progress: a hairline across the top of the header */
 .scroll-progress { position: absolute; left: 0; right: 0; top: 0; height: 2px; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; z-index: 2;
   background: linear-gradient(90deg, var(--blue), var(--cyan)); box-shadow: 0 0 10px rgba(24,184,242,.5); }
