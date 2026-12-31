@@ -23,7 +23,9 @@ const all = [...(events.upcoming as Ev[]), ...(events.past as Ev[])]
   .filter((e) => e && e.title && e.date && !isNaN(+new Date(e.date)))
   .sort((a, b) => +new Date(a.date) - +new Date(b.date));
 const baseTypes = ["Workshop", "Hackathon", "Seminar", "Technical Talk", "Bootcamp", "Competition"];
-const types = [...baseTypes, ...Array.from(new Set(all.map((e) => e.type || "Event"))).filter((t) => !baseTypes.includes(t))];
+const used = new Set(all.map((e) => e.type || "Event"));
+// only the kinds of event that actually exist get a filter, so none of them reads "0"
+const types = [...baseTypes.filter((t) => used.has(t)), ...Array.from(used).filter((t) => !baseTypes.includes(t))];
 const IST = { timeZone: "Asia/Kolkata" } as const;
 const day = (d: Date) => d.toLocaleDateString("en-IN", { ...IST, day: "2-digit" });
 const mon = (d: Date) => d.toLocaleDateString("en-IN", { ...IST, month: "short", year: "numeric" });
@@ -33,9 +35,9 @@ const endOf = (e: Ev) => (e.endDate ? new Date(e.endDate) : new Date(+new Date(e
 const gcal = (e: Ev) => {
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const p = new URLSearchParams({
-    action: "TEMPLATE", text: `${e.title} · IEEE VTS KL University`,
+    action: "TEMPLATE", text: `${e.title} · IEEE VTS KLEF`,
     dates: `${f(new Date(e.date))}/${f(endOf(e))}`,
-    location: e.venue || "KL University", details: e.description || "",
+    location: e.venue || "KLEF", details: e.description || "",
   });
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 };
@@ -55,7 +57,7 @@ const initials = (n: string) => n.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.\s*/i, "").spli
 const fGcal = featured ? (() => {
   const f = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const p = new URLSearchParams({ action: "TEMPLATE", text: featured.title, dates: `${f(new Date(featured.start))}/${f(new Date(featured.end))}`,
-    location: featured.venue || "KL University", details: `${featured.tagline || ""}${featured.registerUrl ? "\n\nRegister: " + featured.registerUrl : ""}` });
+    location: featured.venue || "KLEF", details: `${featured.tagline || ""}${featured.registerUrl ? "\n\nRegister: " + featured.registerUrl : ""}` });
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 })() : "";
 const posterData = featured?.posters || [];

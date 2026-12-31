@@ -48,7 +48,7 @@ function shadowTexture() {
   const c = document.createElement("canvas"); c.width = c.height = 256;
   const g = c.getContext("2d")!;
   const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  r.addColorStop(0, "rgba(0,40,80,0.28)"); r.addColorStop(1, "rgba(0,40,80,0)");
+  r.addColorStop(0, "rgba(24,184,242,0.22)"); r.addColorStop(1, "rgba(24,184,242,0)");
   g.fillStyle = r; g.fillRect(0, 0, 256, 256);
   return new CanvasTexture(c);
 }
@@ -68,8 +68,8 @@ export function createIntro3D(canvas: HTMLCanvasElement): Intro3D {
   const rim = new DirectionalLight(0x9bdcff, 1.2); rim.position.set(-6, -2, -6); scene.add(rim);
   const glint = new PointLight(0xbfeaff, 0, 30, 1.4); glint.position.set(-10, 2, 4); scene.add(glint);
 
-  const blue = new MeshPhysicalMaterial({ color: new Color("#0a6fb3"), metalness: 0.25, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const navy = new MeshPhysicalMaterial({ color: new Color("#08172a"), metalness: 0.2, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const blue = new MeshPhysicalMaterial({ color: new Color("#1683cf"), metalness: 0.3, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const navy = new MeshPhysicalMaterial({ color: new Color("#e4edf6"), metalness: 0.35, roughness: 0.24, clearcoat: 0.9, clearcoatRoughness: 0.2 });
 
   const group = new Group();
   scene.add(group);
