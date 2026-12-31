@@ -1214,6 +1214,7 @@ function initPosterViewer(sec: HTMLElement, D: number) {
   const pv: HTMLElement = pvEl;
   type P = { src: string; thumb?: string; label: string; alt: string };
   const summit: P[] = JSON.parse($("#evposters-data", sec)?.textContent || "[]");
+  const talks: P[] = JSON.parse($("#evtalks-data", sec)?.textContent || "[]");
   const img = $<HTMLImageElement>("[data-pv-img]", pv)!;
   const bg = $(".pviewer__bg", pv)!;
   const thumbs = $("[data-pv-thumbs]", pv)!;
@@ -1261,12 +1262,14 @@ function initPosterViewer(sec: HTMLElement, D: number) {
   }
   function closePv() {
     if (busy || pv.hidden) return; busy = true;
-    const tl = gsap.timeline({ onComplete: () => { pv.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); opener?.focus({ preventScroll: true }); } })
+    const tl = gsap.timeline({ onComplete: () => { pv.hidden = true; busy = false; lenis?.start(); document.body.style.overflow = ""; gsap.set([img, bg, ...chrome], { clearProps: "all" }); (opener?.closest<HTMLElement>("button") || opener)?.focus({ preventScroll: true }); } })
       .to(chrome, { opacity: 0, duration: 0.2 * D }, 0)
       .to(bg, { opacity: 0, duration: 0.55 * D, ease: "power2.inOut" }, 0.1 * D);
     // the poster glides back into its place on the page when that place is on screen and showing this poster
     const a = opener?.getBoundingClientRect();
-    const same = opener && (opener.dataset.evposterSrc || Number(opener.dataset.evposterAt) === at) && !opener.classList.contains("evfan__more");
+    const host = opener?.closest<HTMLElement>("[data-evtalk-at], [data-evposter-at], [data-evposter-src]");
+    const same = !!host && (host.dataset.evposterSrc != null || Number(host.dataset.evtalkAt ?? host.dataset.evposterAt) === at) && !host.classList.contains("evfan__more")
+      && (host.dataset.evtalkAt == null || list === talks) && (host.dataset.evposterAt == null || list === summit);
     if (a && same && a.bottom > 0 && a.top < innerHeight) {
       const b = img.getBoundingClientRect();
       tl.to(img, { x: a.left + a.width / 2 - (b.left + b.width / 2), y: a.top + a.height / 2 - (b.top + b.height / 2), scale: Math.min(a.width / b.width, a.height / b.height),
@@ -1286,6 +1289,7 @@ function initPosterViewer(sec: HTMLElement, D: number) {
       .fromTo(img, { x: d * 48, scale: 0.97, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.6 * D, ease: "expo.out", immediateRender: false });
   }
   $$<HTMLElement>("[data-evposter-at]", sec).forEach((b) => b.addEventListener("click", () => openPv(summit, Number(b.dataset.evposterAt), b)));
+  $$<HTMLElement>("[data-evtalk-at]", sec).forEach((b) => b.addEventListener("click", () => openPv(talks, Number(b.dataset.evtalkAt), b.querySelector("img") || b)));
   $$<HTMLElement>("[data-evposter-src]", sec).forEach((b) => b.addEventListener("click", () =>
     openPv([{ src: b.dataset.evposterSrc!, label: b.dataset.evposterLabel || "Poster", alt: b.dataset.evposterAlt || "" }], 0, b)));
   $$("[data-pv-close]", pv).forEach((el) => el.addEventListener("click", closePv));

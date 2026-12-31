@@ -101,20 +101,34 @@
     ],
     "guests": [
       {
-        "name": "Dr. Giambattista Gruosso",
-        "role": "President, IEEE VTS"
+        "name": "Prof. Giambattista Gruosso",
+        "role": "President, IEEE VTS (2027) · Politecnico di Milano, Italy",
+        "photo": "/images/events/fms2027/talk-gruosso-face.webp",
+        "poster": 1
       },
       {
-        "name": "Dr. Swades De",
-        "role": "Professor, IIT Delhi"
+        "name": "Prof. Swades De",
+        "role": "Professor, IIT Delhi",
+        "photo": "/images/events/fms2027/talk-swades-de-face.webp",
+        "poster": 5
       },
       {
-        "name": "Mr. Pavan Kumar Garikipati",
-        "role": "Staff Engineer, Qualcomm"
+        "name": "Mr. G. Pavan Kumar",
+        "role": "Staff Engineer, Qualcomm",
+        "photo": "/images/events/fms2027/talk-pavan-kumar-face.webp",
+        "poster": 2
       },
       {
-        "name": "Mr. RamaKrishna Ch",
-        "role": "CTO, KriSemi Design Technologies"
+        "name": "Mr. Ramakrishna Chintalacheruvu",
+        "role": "CTO, KriSemi Design Technologies",
+        "photo": "/images/events/fms2027/talk-ramakrishna-day1-face.webp",
+        "poster": 0
+      },
+      {
+        "name": "Dr. Aravind Kilaru",
+        "role": "Associate Professor, KL University",
+        "photo": "/images/events/fms2027/talk-aravind-kilaru-face.webp",
+        "poster": 4
       }
     ],
     "schedule": [
@@ -131,9 +145,10 @@
           },
           {
             "time": "11:00 AM – 12:30 PM",
-            "title": "Industrial Talk & Website Launch",
-            "by": "Ch. Rama Krishna",
-            "kind": "talk"
+            "title": "Industrial Talk & Website Launch: Verifying the Chips That Drive the Car",
+            "by": "Ramakrishna Chintalacheruvu",
+            "kind": "talk",
+            "poster": 0
           },
           {
             "time": "12:40 PM – 2:15 PM",
@@ -142,9 +157,10 @@
           },
           {
             "time": "2:30 PM – 3:30 PM",
-            "title": "Distinguished Lecture",
-            "by": "Prof. Giambattista Gruosso, President, IEEE VTS",
-            "kind": "lecture"
+            "title": "Distinguished Lecture: Shaping the Future of EV Charging",
+            "by": "Prof. Giambattista Gruosso, President, IEEE VTS · Online session, streamed at Peacock Hall",
+            "kind": "lecture",
+            "poster": 1
           },
           {
             "time": "3:30 PM – 3:40 PM",
@@ -155,7 +171,8 @@
             "time": "3:40 PM – 4:30 PM",
             "title": "5G Beyond Speed: Architecture, Security and Business Opportunities",
             "by": "Mr. G. Pavan Kumar, Staff Engineer, Qualcomm",
-            "kind": "talk"
+            "kind": "talk",
+            "poster": 2
           },
           {
             "time": "3:40 PM – 4:30 PM",
@@ -173,20 +190,23 @@
           {
             "time": "10:00 AM – 11:30 AM",
             "title": "Technical Talk: Analog IP for Satellite & V2V Communications",
-            "by": "RamaKrishna Chintalacheruvu",
-            "kind": "talk"
+            "by": "Ramakrishna Chintalacheruvu",
+            "kind": "talk",
+            "poster": 3
           },
           {
             "time": "10:00 AM – 12:00 PM",
-            "title": "Hands-on Workshop on 5G Testbeds",
+            "title": "Hands-on Workshop on 5G Testbed",
             "by": "Dr. Aravind Kilaru, Associate Professor, KLU · Venue: R&D Block, R205",
-            "kind": "workshop"
+            "kind": "workshop",
+            "poster": 4
           },
           {
             "time": "12:00 PM – 1:30 PM",
             "title": "Distinguished Lecture: In-Band Coexistence and Spectrum Shared Communication",
             "by": "Prof. Swades De, IIT Delhi",
-            "kind": "lecture"
+            "kind": "lecture",
+            "poster": 5
           },
           {
             "time": "1:30 PM – 2:30 PM",
@@ -211,6 +231,44 @@
         ]
       }
     ],
-    "whatsappUrl": "https://chat.whatsapp.com/Inuhe8km4KlGxXBRNt7XVV"
+    "whatsappUrl": "https://chat.whatsapp.com/Inuhe8km4KlGxXBRNt7XVV",
+    "talks": [
+      {
+        "src": "/images/events/fms2027/talk-ramakrishna-day1.webp",
+        "thumb": "/images/events/fms2027/talk-ramakrishna-day1-sm.webp",
+        "label": "Day 1 · Industrial talk & website launch",
+        "alt": "Industrial talk and website launch poster: Verifying the Chips That Drive the Car, by Ramakrishna Chintalacheruvu, 8 January 2027, 11:00 AM to 12:30 PM, Peacock Hall, KL University."
+      },
+      {
+        "src": "/images/events/fms2027/talk-gruosso.webp",
+        "thumb": "/images/events/fms2027/talk-gruosso-sm.webp",
+        "label": "Day 1 · Distinguished lecture",
+        "alt": "Distinguished lecture poster: Shaping the Future of EV Charging: Impacts and Integration with Power, Communication, and ICT Systems, by Prof. Giambattista Gruosso, President of IEEE VTS (2027), Politecnico di Milano, 8 January 2027, 2:30 to 3:30 PM IST, online session streamed at Peacock Hall."
+      },
+      {
+        "src": "/images/events/fms2027/talk-pavan-kumar.webp",
+        "thumb": "/images/events/fms2027/talk-pavan-kumar-sm.webp",
+        "label": "Day 1 · Industrial talk",
+        "alt": "Industrial talk poster: 5G Beyond Speed: Architecture, Security and Business Opportunities, by Mr. G. Pavan Kumar, Staff Engineer, Qualcomm, 8 January 2027, 3:40 to 4:30 PM, Peacock Hall."
+      },
+      {
+        "src": "/images/events/fms2027/talk-ramakrishna-day2.webp",
+        "thumb": "/images/events/fms2027/talk-ramakrishna-day2-sm.webp",
+        "label": "Day 2 · Technical talk",
+        "alt": "Technical talk poster: Analog IP for Satellite and V2V Communications, by Ramakrishna Chintalacheruvu, 9 January 2027, 10:00 to 11:30 AM, Peacock Hall."
+      },
+      {
+        "src": "/images/events/fms2027/talk-aravind-kilaru.webp",
+        "thumb": "/images/events/fms2027/talk-aravind-kilaru-sm.webp",
+        "label": "Day 2 · Workshop",
+        "alt": "Workshop poster: Hands-on Workshop on 5G Testbed, by Dr. Aravind Kilaru, Associate Professor, KL University, 9 January 2027, 10 AM to 12 PM, R&D Block, R205."
+      },
+      {
+        "src": "/images/events/fms2027/talk-swades-de.webp",
+        "thumb": "/images/events/fms2027/talk-swades-de-sm.webp",
+        "label": "Day 2 · Distinguished lecture",
+        "alt": "Distinguished lecture poster: In-Band Coexistence and Spectrum Shared Communication, by Prof. Swades De, Professor, IIT Delhi, 9 January 2027, 12:00 to 1:30 PM, Peacock Hall."
+      }
+    ]
   }
 }

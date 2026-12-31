@@ -11,11 +11,11 @@ type Ev = {
   registerUrl?: string; registerUntil?: string; recapUrl?: string;
 };
 type Poster = { src: string; thumb?: string; label: string; alt: string };
-type Item = { time: string; title: string; kind?: string; by?: string };
+type Item = { time: string; title: string; kind?: string; by?: string; poster?: number };
 type Featured = {
   title: string; tagline?: string; dates: string; timeNote?: string; start: string; end: string; venue?: string;
   organiser?: string; advisor?: string; registerUrl?: string; whatsappUrl?: string; registerUntil?: string;
-  posters?: Poster[]; guests?: { name: string; role: string }[];
+  posters?: Poster[]; talks?: Poster[]; guests?: { name: string; role: string; photo?: string; poster?: number }[];
   schedule?: { day: string; date: string; label?: string; theme?: string; items: Item[] }[];
 };
 const featured = ((events as any).featured || null) as Featured | null;
@@ -59,6 +59,7 @@ const fGcal = featured ? (() => {
   return `https://calendar.google.com/calendar/render?${p.toString()}`;
 })() : "";
 const posterData = featured?.posters || [];
+const talkData = featured?.talks || [];
 ---
 <section class="events section-pad" id="events" aria-labelledby="events-title" data-events>
   <div class="wrap">
@@ -118,7 +119,14 @@ const posterData = featured?.posters || [];
             <h4 class="mono">Distinguished guests</h4>
             <ul role="list">
               {featured.guests.map((g, i) => (
-                <li data-evguest><span class="evguest__av" aria-hidden="true">{initials(g.name)}</span><span><strong>{g.name}</strong><span>{g.role}</span></span></li>
+                <li data-evguest>
+                  {g.poster != null && talkData[g.poster] ? (
+                    <button type="button" class="evguest__btn" data-evtalk-at={g.poster} aria-label={`View ${g.name}'s session poster`} data-cursor="Poster">
+                      <span class="evguest__av evguest__av--photo" aria-hidden="true">{g.photo ? <img src={g.photo} alt="" loading="lazy" decoding="async" /> : initials(g.name)}</span>
+                      <span><strong>{g.name}</strong><span>{g.role}</span><em class="evguest__cta mono">View session <span aria-hidden="true">↗</span></em></span>
+                    </button>
+                  ) : (<><span class="evguest__av" aria-hidden="true">{initials(g.name)}</span><span><strong>{g.name}</strong><span>{g.role}</span></span></>)}
+                </li>
               ))}
             </ul>
           </div>
@@ -148,7 +156,15 @@ const posterData = featured?.posters || [];
                         <span class="evtl__dot" aria-hidden="true"></span>
                         <span class="evtl__ico" aria-hidden="true"><svg viewBox="0 0 24 24" set:html={ico[it.kind || "talk"] || ico.talk}></svg></span>
                         <span class="evtl__title">{it.title}{parallel && <em class="evtl__par mono">Parallel</em>}{it.by && <small class="evtl__by">{it.by}</small>}</span>
-                        <span class="evtl__now mono" hidden>Now</span>
+                        <span class="evtl__end">
+                          <span class="evtl__now mono" hidden>Now</span>
+                          {it.poster != null && talkData[it.poster] && (
+                            <button type="button" class="evtl__poster" data-evtalk-at={it.poster} aria-label={`View poster: ${talkData[it.poster].label}`} data-cursor="View">
+                              <img src={talkData[it.poster].thumb} alt="" loading="lazy" decoding="async" draggable="false" />
+                              <span class="mono">Poster</span>
+                            </button>
+                          )}
+                        </span>
                       </li>
                     );
                   })}
@@ -270,5 +286,6 @@ const posterData = featured?.posters || [];
     <button type="button" class="lightbox__nav lightbox__nav--next" data-pv-next aria-label="Next poster">→</button>
     <button type="button" class="lightbox__close mono" data-pv-close aria-label="Close poster viewer">Close ✕</button>
   </div>
+  <script type="application/json" id="evtalks-data" set:html={JSON.stringify(talkData).replace(/</g, "\\u003c")}></script>
   <script type="application/json" id="evposters-data" set:html={JSON.stringify(posterData).replace(/</g, "\\u003c")}></script>
 </section>

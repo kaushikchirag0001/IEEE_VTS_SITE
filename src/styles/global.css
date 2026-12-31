@@ -427,7 +427,7 @@ section { position: relative; }
 
 .evspot__guests { margin-top: clamp(32px, 4vw, 52px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid rgba(255,255,255,.12); }
 .evspot__guests h4, .evspot__sched h4 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); font-weight: 500; }
-.evspot__guests ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.evspot__guests ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .evspot__guests li { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); transition: background .4s var(--ease), transform .5s var(--ease); }
 .evspot__guests li:hover { background: rgba(255,255,255,.09); transform: translateY(-3px); }
 .evguest__av { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--blue-2), var(--cyan)); color: #fff; }
@@ -969,3 +969,29 @@ html.calm .evempty__radar i, html.calm .evcard__live i { animation: none; opacit
 .evtl__by { display: block; margin-top: 4px; font-size: 12.5px; font-weight: 400; opacity: .68; line-height: 1.4; }
 .evfan__item { will-change: transform; }
 .pviewer__fig img { will-change: transform, opacity; }
+
+/* speakers: photo, and a link to their session poster */
+.evspot__guests li:has(.evguest__btn) { padding: 0; }
+.evguest__btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border-radius: 18px; text-align: left; color: inherit; cursor: zoom-in; }
+.evguest__btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.evguest__av--photo { overflow: hidden; width: 56px; height: 56px; padding: 2px; background: linear-gradient(135deg, var(--blue-2), var(--cyan)); transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.evguest__av--photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; border-radius: 50%; display: block; transition: transform .9s var(--ease); }
+.evguest__btn:hover .evguest__av--photo { box-shadow: 0 0 0 4px rgba(24,184,242,.18), 0 12px 30px -10px rgba(24,184,242,.6); }
+.evguest__btn:hover .evguest__av--photo img { transform: scale(1.08); }
+.evguest__cta { display: inline-flex !important; gap: 6px; margin-top: 8px !important; font-style: normal; font-size: 10.5px !important; letter-spacing: .1em; text-transform: uppercase; color: var(--cyan) !important; opacity: .75; transition: opacity .4s var(--ease), gap .5s var(--ease); }
+.evguest__btn:hover .evguest__cta { opacity: 1; gap: 10px; }
+
+/* schedule rows: small poster that lifts on hover */
+.evtl__end { display: inline-flex; align-items: center; gap: 10px; justify-self: end; }
+.evtl__poster { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 12px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); color: #fff; cursor: zoom-in;
+  transition: background .4s var(--ease), box-shadow .4s var(--ease), transform .5s var(--ease); }
+.evtl__poster img { width: 34px; height: 42px; object-fit: cover; object-position: top; border-radius: 7px; display: block; transform-origin: 50% 80%; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.evtl__poster span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .7; transition: opacity .4s var(--ease); }
+.evtl__poster:hover, .evtl__poster:focus-visible { background: rgba(24,184,242,.14); box-shadow: inset 0 0 0 1px rgba(24,184,242,.5); transform: translateY(-2px); outline: none; }
+.evtl__poster:hover img, .evtl__poster:focus-visible img { transform: scale(1.35) rotate(-4deg) translateY(-6px); box-shadow: 0 14px 30px -8px rgba(0,0,0,.7); }
+.evtl__poster:hover span { opacity: 1; }
+@media (max-width: 720px) {
+  .evtl__end { grid-area: now; justify-self: start; margin-left: 12px; margin-top: 6px; }
+  .evtl__end .evtl__now { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .evtl__poster img, .evguest__av--photo img { transition: none; } }
